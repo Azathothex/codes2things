@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中期开发日志 · ESP32 桌面机械臂 | Azathothex</title>
+<title>中期项目开发日志 · ESP32 桌面机械臂 | Azathothex</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
 
   <nav class="top">
-    <div class="brand"><a href="index.html">Azathothex</a> <span>/ 中期日志</span></div>
+    <div class="brand"><a href="index.html">Azathothex</a> <span>/ 中期项目</span></div>
     <div class="links">
       <a href="index.html">首页</a>
       <a href="final.html">期末项目</a>
@@ -18,76 +18,203 @@
   </nav>
 
   <header class="hero">
-    <h1>ESP32 桌面机械臂 · 开发日志</h1>
-    <div class="sub">中期创客项目｜2026-12-08 → 2026-12-19｜个人项目</div>
+    <h1>ESP32 桌面机械臂 · 中期项目开发日志</h1>
+    <div class="sub">中期创客项目（20%）｜2026-12-08 → 2026-12-19｜个人项目</div>
     <p class="lead">
-      目标：用 ESP32 + 舵机 + 3D 打印结构，做一台手机网页可控的桌面机械臂，
-      完成“夹起—移动—放下”，并在 12 月 19 日 Hackathon 现场展示。
+      用一块 ESP32-S2 Mini、3 只 9g 舵机和 20 件 3D 打印件，做一台手机连 WiFi 就能操控的桌面机械臂：
+      滑杆实时控制、一键演示“夹起—移动—放下”，12V 锂电池供电，整机可装进书包。
+      这一页记录它从选型、打印翻车、接线踩坑到固件成型、烧录验收的全过程；期末在同一套结构上升级为半导体晶圆传输机械臂（见<a href="final.html">期末项目页</a>）。
     </p>
   </header>
 
   <div class="grid">
     <div class="card"><b>项目一句话</b><div class="v">一个连上 WiFi 就能用手机操控的三轴桌面机械臂</div></div>
-    <div class="card"><b>我的角色</b><div class="v">独立完成：方案、结构、接线、固件、调试、文档</div></div>
-    <div class="card"><b>关键器件</b><div class="v">ESP32-S2 Mini / 9g 舵机 ×3 / 3D 打印件 ×20</div></div>
-    <div class="card"><b>当前状态</b><div class="v"><span class="ok">固件统一版编译通过</span>（73%/22%），待烧录、装配、联调</div></div>
+    <div class="card"><b>我的角色</b><div class="v">独立完成：方案、结构打印、接线、固件、调试、文档</div></div>
+    <div class="card"><b>关键器件</b><div class="v">ESP32-S2 Mini / 9g 舵机 ×3 / 3D 打印件 ×20 / 12V 锂电</div></div>
+    <div class="card"><b>当前状态</b><div class="v"><span class="ok">统一固件已烧录（COM7 实测启动）</span>；装配与 10 次夹取验收 12-18 进行</div></div>
   </div>
 
-  <h2>一、需求与验收</h2>
+  <h2>一、任务与验收：课程硬性要求逐条对照</h2>
   <table>
-    <tr><th>项</th><th>要求</th><th>我的实现</th></tr>
-    <tr><td>主控</td><td>ESP 系列开发板</td><td>ESP32-S2 Mini</td></tr>
-    <tr><td>执行器</td><td>直流/步进/无刷/舵机任选</td><td>9g 舵机 ×3</td></tr>
-    <tr><td>结构</td><td>必须 3D 打印或激光切割</td><td>20 件 FDM 打印结构</td></tr>
-    <tr><td>交互</td><td>可演示</td><td>手机网页滑杆 + 一键演示序列</td></tr>
-    <tr><td>记录</td><td>开发流程写进个人 HtmlLog</td><td>本页面</td></tr>
+    <tr><th>课程要求</th><th>我的实现</th><th>状态</th></tr>
+    <tr><td>必须使用 ESP32-S2 / S3 等 ESP 系列开发板</td><td>LOLIN ESP32-S2 Mini（WiFi AP + WebServer + LEDC 硬件 PWM 出 50Hz 舵机波）</td><td><span class="ok">✓</span></td></tr>
+    <tr><td>必须使用舵机 / 步进 / 直流减速等执行器之一</td><td>9g 模拟舵机 ×3：底座旋转（GPIO1）、肩俯仰（GPIO2）、夹爪开合（GPIO4）；GPIO3 留给肘/第四轴</td><td><span class="ok">✓</span></td></tr>
+    <tr><td>必须包含结构设计，用 3D 打印或激光切割制作</td><td>开源模型 SG90 Robot Arm，20 件结构全部自己切片、校园打印机 PLA 打印（含失败重打记录）</td><td><span class="ok">✓</span></td></tr>
+    <tr><td><b>必须使用锂电池供电</b></td><td>12V 3S 2200mAh 锂电 → 船型开关 → 固定 5V/3A 降压模块 → 5V 汇流排 → 舵机 + 主控（全部共地）</td><td><span class="ok">✓</span></td></tr>
+    <tr><td>开发流程记录在个人 HTML Log</td><td>本页（Design Log、失败记录、接线表、固件接口）+ GitHub 仓库 <code>Azathothex/codes2things</code></td><td><span class="ok">✓</span></td></tr>
+    <tr><td>可演示的交互</td><td>手机连热点 <code>ArmBot</code> → 浏览器 <code>192.168.4.1</code>：3 路滑杆 + 回中/预设 + 一键演示序列 + 急停/恢复</td><td><span class="ok">✓</span></td></tr>
   </table>
+  <div class="note">
+    <b>验收指标</b>（自定并现场实测）：连续 10 次把约 30g 的物体（纸团/泡沫块）从 A 点夹起、移到 B 点放下，成功 ≥8 次；
+    全程不堵转、不复位、不扫齿；网页可实时控制；断电重启自动回中位。实测记录表见第七节。
+  </div>
 
   <h2>二、方案对比</h2>
   <table>
     <tr><th>方案</th><th>优点</th><th>缺点</th><th>结论</th></tr>
-    <tr><td>CoreXY 绘图机</td><td>出图直观、精度高</td><td>需要皮带/光轴/轴承，采购多</td><td>放弃</td></tr>
+    <tr><td>CoreXY 绘图机</td><td>出图直观、精度高</td><td>需要皮带/光轴/轴承，采购多、装配复杂</td><td>放弃</td></tr>
     <tr><td>五连杆平面臂</td><td>结构新奇</td><td>只有软件包，无实测模型</td><td>放弃</td></tr>
-    <tr><td><b>SG90 三轴机械臂</b></td><td>20+ 舵机库存直接匹配、全打印、装配简单</td><td>自由度只有 3 轴</td><td><b>采用</b></td></tr>
+    <tr><td><b>SG90 三轴机械臂</b></td><td>20+ 舵机库存直接匹配、全打印、装配简单、失败可换件</td><td>自由度只有 3 轴</td><td><b>采用</b></td></tr>
   </table>
   <div class="note">
-    选型逻辑：优先复用现有物料，把时间留给“能跑通”而不是“买不到”。期末再在同一结构上升级第四轴。
+    选型逻辑：优先复用现有物料，把时间留给“能跑通”而不是“买不到”。期末再在同一结构上加第 4 轴（步进转盘）与传感器。
   </div>
 
-  <h2>三、系统架构</h2>
-  <pre><code>手机浏览器（滑杆 / 按钮）
-        │  HTTP  (WiFi AP: ArmBot)
+  <h2>三、系统架构与接线</h2>
+  <pre><code>手机 / 电脑浏览器（滑杆 · 按钮 · 状态）
+        │  HTTP  |  WiFi AP "ArmBot"（密码 12345678，无外网属正常）
         ▼
-ESP32-S2 Mini  ── WebServer + LEDC(PWM)
-        │  GPIO1 底座 / GPIO2 肩 / GPIO4 夹爪（GPIO3 留给肘/第四轴）
-        ▼
-   3 × 9g 舵机（底座 / 肩 / 夹爪）
+ESP32-S2 Mini ── WebServer + 4 路 LEDC(PWM, 50Hz, 14bit)
+   ├─ GPIO1 → 底座舵机  ┐
+   ├─ GPIO2 → 肩舵机    ├─ 橙=信号 ｜ 红→5V 汇流排 ｜ 棕→GND 汇流排
+   ├─ GPIO4 → 夹爪舵机  ┘   （GPIO3 预留：肘 / 期末第四轴，HAS_ELBOW=false 不输出）
+   └─ 期末复用：GPIO5/6/7 → 步进驱动 STEP/DIR/EN；GPIO8/9 → 光电传感器
 
-供电：12V 3S 锂电 → 船型开关 → 固定 5V 降压 → 舵机 + 主控（共地）</code></pre>
+供电（锂电池硬性要求）
+12V 3S 锂电(2200mAh, DC5.5) → 船型开关 → DC 一分二
+    ├─ 固定 5V/3A 降压模块 → 5V 汇流排（并 220–470µF ≥16V）→ 3 只舵机红线 + S2 的 5V 引脚
+    └─ 预留 12V → 期末步进驱动 VMOT
+所有 GND 必须共地：电池− · 降压 GND · 舵机棕线 · S2 GND</code></pre>
+
+  <h3>3.1 供电与接线图</h3>
+  <svg viewBox="0 0 720 366" width="100%" role="img" aria-label="桌面机械臂供电树与舵机接线图" style="background:#0a0f15;border:1px solid #22303f;border-radius:14px;max-width:760px;display:block">
+    <defs>
+      <marker id="mtA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#f6ad55"/></marker>
+      <marker id="mtT" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#39d0c3"/></marker>
+    </defs>
+
+    <!-- 顶部电源链 -->
+    <rect x="16" y="24" width="128" height="50" rx="9" fill="#2a2115" stroke="#f6ad55" stroke-width="1.4"/>
+    <text x="80" y="46" text-anchor="middle" fill="#f6d7ad" font-size="12" font-weight="700">12V 3S 锂电</text>
+    <text x="80" y="63" text-anchor="middle" fill="#c9a878" font-size="10">2200mAh · DC5.5</text>
+
+    <line x1="144" y1="49" x2="170" y2="49" stroke="#f6ad55" stroke-width="2" marker-end="url(#mtA)"/>
+
+    <rect x="174" y="24" width="82" height="50" rx="9" fill="#2a2115" stroke="#f6ad55" stroke-width="1.4"/>
+    <text x="215" y="46" text-anchor="middle" fill="#f6d7ad" font-size="12" font-weight="700">船型开关</text>
+    <text x="215" y="63" text-anchor="middle" fill="#c9a878" font-size="10">总电源通断</text>
+
+    <line x1="256" y1="49" x2="282" y2="49" stroke="#f6ad55" stroke-width="2" marker-end="url(#mtA)"/>
+
+    <rect x="286" y="24" width="152" height="50" rx="9" fill="#101a20" stroke="#39d0c3" stroke-width="1.4"/>
+    <text x="362" y="45" text-anchor="middle" fill="#d9fbf7" font-size="12" font-weight="700">固定 5V/3A 降压模块</text>
+    <text x="362" y="63" text-anchor="middle" fill="#8fbdb7" font-size="10">空载先量：必须 5.0–5.2V</text>
+
+    <line x1="438" y1="49" x2="464" y2="49" stroke="#39d0c3" stroke-width="2" marker-end="url(#mtT)"/>
+
+    <rect x="468" y="24" width="236" height="50" rx="9" fill="#101a20" stroke="#39d0c3" stroke-width="1.4"/>
+    <text x="586" y="45" text-anchor="middle" fill="#d9fbf7" font-size="12" font-weight="700">5V 汇流排（三舵机 + 主控）</text>
+    <text x="586" y="63" text-anchor="middle" fill="#8fbdb7" font-size="10">并 220–470µF 电解（≥16V）稳压储能</text>
+
+    <!-- 5V 到主控 -->
+    <path d="M560 74 V98 H285 V109" fill="none" stroke="#39d0c3" stroke-width="2" marker-end="url(#mtT)"/>
+    <text x="422" y="92" text-anchor="middle" fill="#9fe8df" font-size="10.5">5V → S2 的 5V 引脚（禁止把 12V 接到任何 5V 口）</text>
+
+    <!-- 5V 到舵机 -->
+    <path d="M612 74 V105" fill="none" stroke="#39d0c3" stroke-width="2" marker-end="url(#mtT)"/>
+    <text x="620" y="95" fill="#9fe8df" font-size="10.5">5V（红线）</text>
+
+    <!-- ESP32 -->
+    <rect x="196" y="112" width="178" height="106" rx="10" fill="#16202e" stroke="#6aa9ff" stroke-width="1.6"/>
+    <text x="285" y="134" text-anchor="middle" fill="#e8eef7" font-size="13" font-weight="700">ESP32-S2 Mini</text>
+    <text x="285" y="152" text-anchor="middle" fill="#9fb3c8" font-size="10.5">WiFi AP：ArmBot / 12345678</text>
+    <text x="285" y="168" text-anchor="middle" fill="#9fb3c8" font-size="10.5">http://192.168.4.1</text>
+    <text x="285" y="188" text-anchor="middle" fill="#7f93aa" font-size="10">LEDC 50Hz PWM · 60°/s 限速 · 1° 死区</text>
+    <text x="285" y="204" text-anchor="middle" fill="#7f93aa" font-size="10">USB-C 烧录：只插 USB，不接 12V</text>
+
+    <!-- 信号线 -->
+    <path d="M374 134 C 434 134, 470 128, 517 128" fill="none" stroke="#39d0c3" stroke-width="1.6" marker-end="url(#mtT)"/>
+    <path d="M374 160 C 434 160, 470 184, 517 184" fill="none" stroke="#39d0c3" stroke-width="1.6" marker-end="url(#mtT)"/>
+    <path d="M374 186 C 434 186, 470 240, 517 240" fill="none" stroke="#39d0c3" stroke-width="1.6" marker-end="url(#mtT)"/>
+    <text x="382" y="129" fill="#9fe8df" font-size="10.5">GPIO1</text>
+    <text x="382" y="155" fill="#9fe8df" font-size="10.5">GPIO2</text>
+    <text x="382" y="181" fill="#9fe8df" font-size="10.5">GPIO4</text>
+
+    <!-- 舵机 -->
+    <rect x="520" y="107" width="176" height="42" rx="9" fill="#17232f" stroke="#39d0c3" stroke-width="1.4"/>
+    <text x="608" y="125" text-anchor="middle" fill="#e8eef7" font-size="12" font-weight="700">底座舵机（GPIO1）</text>
+    <text x="608" y="141" text-anchor="middle" fill="#8ea0b6" font-size="10">橙=信号 ｜ 红→5V ｜ 棕→GND</text>
+
+    <rect x="520" y="163" width="176" height="42" rx="9" fill="#17232f" stroke="#39d0c3" stroke-width="1.4"/>
+    <text x="608" y="181" text-anchor="middle" fill="#e8eef7" font-size="12" font-weight="700">肩舵机（GPIO2）</text>
+    <text x="608" y="197" text-anchor="middle" fill="#8ea0b6" font-size="10">橙=信号 ｜ 红→5V ｜ 棕→GND</text>
+
+    <rect x="520" y="219" width="176" height="42" rx="9" fill="#17232f" stroke="#39d0c3" stroke-width="1.4"/>
+    <text x="608" y="237" text-anchor="middle" fill="#e8eef7" font-size="12" font-weight="700">夹爪舵机（GPIO4）</text>
+    <text x="608" y="253" text-anchor="middle" fill="#8ea0b6" font-size="10">橙=信号 ｜ 红→5V ｜ 棕→GND</text>
+
+    <rect x="520" y="273" width="176" height="34" rx="9" fill="none" stroke="#3a4a5e" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="608" y="294" text-anchor="middle" fill="#8ea0b6" font-size="10.5">GPIO3 → 肘 / 第 4 轴（预留）</text>
+
+    <!-- GND 共地 -->
+    <line x1="44" y1="336" x2="700" y2="336" stroke="#8ea0b6" stroke-width="2"/>
+    <line x1="80" y1="74" x2="80" y2="336" stroke="#8ea0b6" stroke-width="1.4"/>
+    <line x1="285" y1="218" x2="285" y2="336" stroke="#8ea0b6" stroke-width="1.4"/>
+    <line x1="608" y1="261" x2="608" y2="336" stroke="#8ea0b6" stroke-width="1.4"/>
+    <circle cx="80" cy="336" r="3" fill="#8ea0b6"/>
+    <circle cx="285" cy="336" r="3" fill="#8ea0b6"/>
+    <circle cx="608" cy="336" r="3" fill="#8ea0b6"/>
+    <text x="368" y="357" text-anchor="middle" fill="#9fb3c8" font-size="10.5">GND 共地：电池− · 降压 GND · 三只舵机棕线 · S2 GND —— 蜂鸣档两两导通再通电</text>
+  </svg>
+
+  <h3>3.2 引脚分配</h3>
+  <table>
+    <tr><th>功能</th><th>ESP32-S2 Mini</th><th>舵机线（橙/红/棕）</th><th>备注</th></tr>
+    <tr><td>底座旋转</td><td>GPIO1</td><td>橙=GPIO1 ｜ 红=5V ｜ 棕=GND</td><td>承重最大，先单独验证</td></tr>
+    <tr><td>肩（俯仰）</td><td>GPIO2</td><td>橙=GPIO2 ｜ 红=5V ｜ 棕=GND</td><td>30°–150° 软限位</td></tr>
+    <tr><td>夹爪</td><td>GPIO4</td><td>橙=GPIO4 ｜ 红=5V ｜ 棕=GND</td><td>20°–120°，齿轮 100% 填充</td></tr>
+    <tr><td>肘 / 第 4 轴</td><td>GPIO3</td><td>—</td><td>预留不装，<code>HAS_ELBOW=false</code> 不输出 PWM</td></tr>
+    <tr><td>期末扩展</td><td>GPIO5/6/7；GPIO8/9</td><td>—</td><td>步进 STEP/DIR/EN；两路光电，见期末页</td></tr>
+  </table>
+
+  <div class="warnbox">
+    <b>供电三条铁律</b>：① 舵机电流不走开发板——红线直接上 5V 汇流排，S2 的 5V 引脚也从同一路取电；任何时候都不把 12V 接到 5V 口。
+    ② 烧录只插 USB（先别接电池），运行时拔掉 USB 用锂电，避免两路 5V 互相倒灌。
+    ③ 一切异常先量 GND：5V 模块 GND ↔ 舵机棕线 ↔ S2 GND 蜂鸣档必须响，<b>不共地 = 舵机乱转、发烫、板子掉线</b>。
+  </div>
 
   <h2>四、硬件清单</h2>
   <table>
     <tr><th>物料</th><th>规格</th><th>数量</th><th>来源</th></tr>
-    <tr><td>主控</td><td>ESP32-S2 Mini（LOLIN 兼容）</td><td>1</td><td>课程发放</td></tr>
-    <tr><td>舵机</td><td>9g 模拟舵机 1.5/1.8 kg·cm</td><td>3（备 20+）</td><td>自有库存</td></tr>
-    <tr><td>结构件</td><td>PLA / PETG，0.2mm 层高</td><td>20 件</td><td>3D 打印</td></tr>
-    <tr><td>降压模块</td><td>5.5–24V → 固定 5V 3A</td><td>1</td><td>网购</td></tr>
-    <tr><td>电池</td><td>3S 18650 组 12V 2200mAh</td><td>1</td><td>自有</td></tr>
-    <tr><td>螺丝</td><td>M2×10 / M2×12 不锈钢</td><td>各 50</td><td>网购</td></tr>
+    <tr><td>主控</td><td>LOLIN ESP32-S2 Mini（WiFi AP + Web 控制）</td><td>1</td><td>课程发放</td></tr>
+    <tr><td>舵机</td><td>9g 模拟舵机（塑料齿轮，1.5/1.8 kg·cm，4.8–6.0V）</td><td>3（备 20+）</td><td>自有库存</td></tr>
+    <tr><td>结构件</td><td>PLA，0.2mm 层高，20 件（底座/立柱/夹爪等）</td><td>20</td><td>3D 打印（Bambu A1 / A1 mini）</td></tr>
+    <tr><td>降压模块</td><td>固定 5V/3A（无电位器，IN±/OUT± 焊盘）</td><td>1</td><td>网购</td></tr>
+    <tr><td>电池</td><td>12V 3S 锂电池组 2200mAh（DC5.5）</td><td>1</td><td>自有</td></tr>
+    <tr><td>开关/线材</td><td>船型开关、DC 一分二线、DC 转端子、杜邦线</td><td>1 套</td><td>网购</td></tr>
+    <tr><td>螺丝</td><td>M2×10 / M2×12 不锈钢（舵机耳、舵盘中心）</td><td>各若干</td><td>网购</td></tr>
+    <tr><td>电容</td><td>220–470µF ≥16V 电解（并 5V 母线）</td><td>1–2</td><td>自有/补货</td></tr>
+    <tr><td>期末扩展（未装）</td><td>DRV8825 ×1、42 步进、光电模块 ×2、亚克力底板/晶圆</td><td>—</td><td>见期末页</td></tr>
   </table>
 
-  <h2>五、开发记录</h2>
+  <h2>五、装配步骤（先定中位，再往上装）</h2>
+  <ol>
+    <li><b>单路定中位</b>：只接底座舵机（橙→GPIO1、红→5V、棕→GND），上电，网页把“底座”拖到 90°，<b>断电</b>后套上白色舵盘压到底、拧中心小螺丝。</li>
+    <li><b>底座</b>：舵机放进底座凹槽，输出轴从水滴孔穿出、线从顶部 T 槽引出；<code>horn-base</code> 压到舵盘上，手转确认无旷动。</li>
+    <li><b>肩/立柱</b>：两片 housing 夹住肩舵机，用 M2×12 先拧一半；立柱装到 horn-base 上，活动顺畅后再拧紧。</li>
+    <li><b>夹爪 14 件</b>：gripper-housing → 齿轮（100% 填充）→ 左右夹爪臂；手动开合确认不卡齿。</li>
+    <li><b>三路接线</b>：底座 GPIO1、肩 GPIO2、夹爪 GPIO4；红线并到 5V 汇流排、棕线并到 GND 汇流排，S2 GND 与汇流排共地。</li>
+    <li><b>逐路验证</b>：手机连 <code>ArmBot</code> 打开 <code>192.168.4.1</code>，分别拖到 45° / 90° / 135° 看方向与行程。</li>
+    <li><b>三路联动</b>：点“底座/肩回中”→“运行演示序列”（<code>/demo</code>），观察 8 步序列完整走完。</li>
+    <li><b>验收</b>：按第七节做 10 次夹取；装叉爪与期末流程时换用同一份统一固件的期末区块。</li>
+  </ol>
+  <div class="warnbox">
+    装臂前一定先把要用的舵机全部回中位（90°）再压舵盘；顺序错了会顶死齿轮。
+    模拟舵机静止时轻微“嗡嗡”是死区特性，持续大响 + 发烫 = 堵转/扫齿，立即按网页“急停 / 释放舵机”并断电换舵机。
+  </div>
+
+  <h2>六、开发记录（Design Log）</h2>
 
   <div class="entry">
     <div class="date">2026-12-08 · 立项</div>
     <h3>确定三轴舵机方案</h3>
     <p>对比四个结构方案后选定开源模型 <b>SG90 Robot Arm</b>：底座旋转 + 肩 + 夹爪，共 3 只 9g 舵机，
-    与我手头 20 多只舵机、两块 DRV8825、12V 电池组完全匹配。</p>
+    与手头 20 多只舵机、两块 DRV8825、12V 电池组完全匹配。</p>
     <ul>
       <li>引脚规划：GPIO1 底座、GPIO2 肩、GPIO4 夹爪、GPIO3 预留肘（第四轴）</li>
       <li>供电规划：12V 只进降压模块，5V 给舵机与主控，所有 GND 共地</li>
     </ul>
-    <div class="ph">照片位：方案草图 / 舵机与开发板实物</div>
+    <div class="ph">照片位：方案草图 / 舵机与开发板实物（12-18 装配时补拍）</div>
   </div>
 
   <div class="entry">
@@ -130,7 +257,7 @@ GET /status             查询目标/当前角度 JSON</code></pre>
     <h3>PLA 被 255℃ 打印成“糖稀”</h3>
     <p>第一次打印用了带 PETG 参数的项目文件，机器里装的却是 PLA。温度覆盖值残留 255℃，
     结果材料过稀、拉丝、糊成一团。</p>
-    <p>处理：新建空项目，重新导入纯几何 3MF，确认喷嘴 220℃、热床 65℃、探头与通道都设 10×。</p>
+    <p>处理：新建空项目，重新导入纯几何 3MF，确认喷嘴 220℃、热床 65℃、各轴降速。</p>
     <div class="ph">照片位：失败件（拉丝、糊团）</div>
   </div>
 
@@ -176,7 +303,7 @@ GET /status             查询目标/当前角度 JSON</code></pre>
 
   <div class="entry">
     <div class="date">2026-12-17 · 编译核对</div>
-    <h3>统一固件编译通过，待烧录</h3>
+    <h3>统一固件编译通过（Flash 73% / RAM 22%）</h3>
     <p>板子尚未插到电脑（无可用 COM 口），先在命令行确认工具链：</p>
     <pre><code>arduino-cli compile --config-file arduino-cli.local.yaml \
   --fqbn esp32:esp32:lolin_s2_mini firmware/waferhand</code></pre>
@@ -184,29 +311,84 @@ GET /status             查询目标/当前角度 JSON</code></pre>
     下一步：插 USB → 烧录 → 单路舵机定中位 → 三轴装配 → <code>/demo</code> 联调。</p>
   </div>
 
-  <h2>六、踩坑清单</h2>
+  <div class="entry">
+    <div class="date">2026-12-18 凌晨 · 烧录</div>
+    <h3>第一次上板：统一固件烧录成功，板子开始跑自己的热点</h3>
+    <p>板子插上电脑后识别为 <b>USB 串行设备（COM7，PID 0x80C2）</b>。命令行编译 → 烧录 969,376 字节，
+    esptool 回读校验 <span class="ok">Hash of data verified</span>，芯片识别为
+    <b>ESP32-S2FNR2</b>（4MB Flash + 2MB PSRAM，MAC <code>7c:e8:b1:49:6f:c2</code>）。</p>
+    <ul>
+      <li>编译：<code>Sketch uses 969226 bytes (73%) / Global variables 75120 bytes (22%)</code></li>
+      <li>烧录：<code>arduino-cli upload -p COM7 ... --input-dir</code>（用已编译产物，不重复编译）</li>
+      <li>复位后板子重新枚举为 COM7 并连续 5 秒稳定，没有重启循环 → 固件在运行</li>
+      <li><b>一个反直觉的坑</b>：S2 Mini 用原生 USB 串口，复位时 USB 会掉线重连，启动横幅在电脑枚举完成之前就打印完了，
+      所以串口助手“什么都没收到”≠ 没运行。要听日志得等复位后立刻打开端口；更靠谱的验证是手机搜 <code>ArmBot</code> 热点</li>
+      <li>排错记录：esptool 写完后端口从 COM7 变成 COM3（VID 303A、PID 0002 = ROM 下载模式），
+      用 <code>esptool --before no-reset --after hard-reset chip-id</code> 复位回应用模式，端口又变回 COM7</li>
+      <li>下一步（需要人手）：按第五节装底座 → 肩 → 夹爪，逐路滑杆验证后跑 10 次夹取验收</li>
+    </ul>
+    <div class="ph">照片位：手机连上 ArmBot 后的控制台截图 / 装配过程（补拍后替换）</div>
+  </div>
+
+  <h2>七、验收方法与现场演示脚本</h2>
   <table>
-    <tr><th>现象</th><th>根因</th><th>解决</th></tr>
-    <tr><td>舵机乱转、发烫、板子掉线</td><td>电源与主控未共地</td><td>补 GND，蜂鸣档确认导通</td></tr>
-    <tr><td>电机响、输出盘不转</td><td>舵盘未压到底 / 中心螺丝未拧</td><td>压紧并固定</td></tr>
-    <tr><td>静止持续嗡鸣</td><td>目标角顶到机械限位</td><td>范围收到 30°~150°，加死区</td></tr>
-    <tr><td>打印件成“糖稀”</td><td>PLA 用了 PETG 的 255℃ 参数</td><td>新建项目，220℃ / 65℃</td></tr>
-    <tr><td>打印中途“起飞”</td><td>高而窄的件底面积不足</td><td>平放重排，加大接触面</td></tr>
-    <tr><td>切片报重叠走线</td><td>件间距小于喷头安全距离</td><td>间距 ≥20mm，拆盘</td></tr>
-    <tr><td>网页打不开</td><td>手机因“无互联网”切回流量</td><td>关移动数据，关 WLAN+</td></tr>
+    <tr><th>验收项</th><th>目标</th><th>怎么测</th></tr>
+    <tr><td>10 次夹取</td><td>成功 ≥8 次，不堵转/不复位/不扫齿</td><td>纸团或泡沫块约 30g，A 点（桌面左前）→ B 点（右前），每次用 <code>/demo</code> 或滑杆完成“夹起—移动—放下”</td></tr>
+    <tr><td>实时控制</td><td>滑杆拖动后 1–2 秒内到位</td><td>手机连 <code>ArmBot</code> 打开 <code>192.168.4.1</code>，分别拖 3 路滑杆</td></tr>
+    <tr><td>软限位</td><td>拖到两端不堵转</td><td>把滑杆拖到最小/最大，听是否持续大响、摸舵机是否发烫</td></tr>
+    <tr><td>断电恢复</td><td>重新上电自动回中位</td><td>拨船型开关断电再上电，三轴回到 90°</td></tr>
+    <tr><td>安全急停</td><td>一键释放出力</td><td>点“急停 / 释放舵机”，舵机变松；点“恢复出力”可继续</td></tr>
   </table>
 
-  <h2>七、固件说明</h2>
+  <h3>3 分钟现场演示脚本</h3>
+  <table>
+    <tr><th>时间</th><th>动作</th><th>一句话</th></tr>
+    <tr><td>0:00–0:30</td><td>指实物：底座、肩、夹爪三只舵机 + 12V 锂电 + 打印件</td><td>“这是一台三轴舵机机械臂：ESP32-S2 Mini 开热点，手机浏览器直接控；12V 锂电池经 5V 降压供电；20 件结构全部 3D 打印。”</td></tr>
+    <tr><td>0:30–1:20</td><td>手机连 <code>ArmBot</code>，打开 <code>192.168.4.1</code>，拖“底座/肩/夹爪”滑杆</td><td>“滑杆给目标角，固件按 60°/s 限速平滑逼近，1° 死区防抖；软限位 20–160°、30–150°、20–120°。”</td></tr>
+    <tr><td>1:20–2:20</td><td>点“运行演示序列”（<code>/demo</code>）</td><td>“一键 8 步：回中→张爪→夹紧→底座左转→右转→回正→松开→回中，模拟夹取搬运。”</td></tr>
+    <tr><td>2:20–3:00</td><td>点“急停 / 释放舵机”再“恢复出力”</td><td>“急停直接停 PWM 让舵机卸力；踩过的两个硬坑是电源没共地和 PLA 用了 255℃ 参数。期末我会把它升级成搬晶圆的 EFEM 机械臂。”</td></tr>
+  </table>
+  <div class="ph">照片位：10 次夹取验收记录（现场实测后补：成功次数 / 失败原因 / 视频）</div>
+
+  <h2>八、故障速查（现场 1 分钟定位）</h2>
+  <table>
+    <tr><th>现象</th><th>先查</th><th>处理</th></tr>
+    <tr><td>手机打不开网页</td><td>是否连着 <code>ArmBot</code>、移动数据是否还开着</td><td>关移动数据，保持连热点（提示“无互联网”属正常），重开 <code>192.168.4.1</code></td></tr>
+    <tr><td>舵机乱转 / 发烫 / 热点消失</td><td>共地</td><td><b>立即断电</b>；蜂鸣档量 5V 模块 GND ↔ 舵机棕线 ↔ S2 GND，补地线后再上电</td></tr>
+    <tr><td>电机响、输出盘不转</td><td>舵盘是否压到底、中心螺丝</td><td>断电，压紧舵盘并拧中心螺丝；仍打滑则换舵机</td></tr>
+    <tr><td>拖滑杆没反应</td><td>是否处于“急停”状态</td><td>点“恢复出力”</td></tr>
+    <tr><td>某一轴拖到端头持续响</td><td>是否顶到机械限位</td><td>退回限位内（30°–150°），改小角度</td></tr>
+    <tr><td>板子反复重启</td><td>5V 带载跌压 / 接线短路</td><td>断电，量 5V 是否 ≥4.8V；检查红黑是否插反</td></tr>
+    <tr><td>烧录失败找不到串口</td><td>USB 线是否只充电 / 端口号有没有变</td><td>换数据线；设备管理器看新的 COM 号；按住 <b>BOOT</b> + 点按 <b>RST</b> 松开再烧</td></tr>
+    <tr><td>串口“没输出”</td><td>S2 原生 USB 复位会重新枚举，横幅可能丢失</td><td>复位后立刻开端口；或手机直接搜热点 <code>ArmBot</code> 验证</td></tr>
+  </table>
+
+  <h2>九、固件接口</h2>
+  <p>统一固件 <code>esp32-arm/firmware/waferhand/waferhand.ino</code>（期中与期末共用一份）：</p>
   <table>
     <tr><th>接口</th><th>作用</th></tr>
     <tr><td><code>/set?j=0..3&amp;v=20..160</code></td><td>设置某关节目标角（j: 0 底座 / 1 肩 / 2 肘 / 3 夹爪）</td></tr>
-    <tr><td><code>/demo</code></td><td>一键演示序列（回中→开合→底座扫掠）</td></tr>
+    <tr><td><code>/preset?p=home|pick|drop</code></td><td>预设姿态（回中 / 夹紧 / 松开）</td></tr>
+    <tr><td><code>/demo</code></td><td>期中夹爪演示序列（回中→开合夹取→底座左右扫掠→松开→回中）</td></tr>
     <tr><td><code>/stop</code> · <code>/detach?on=0</code></td><td>急停并释放舵机出力 / 恢复出力</td></tr>
     <tr><td><code>/status</code></td><td>返回目标角、当前角、传感器、流程状态 JSON</td></tr>
-    <tr><td><code>/cfg</code></td><td>期末示教参数（存入 NVS，掉电不丢）</td></tr>
+    <tr><td><code>/cfg</code></td><td>期末示教参数（NVS 掉电保存；期中无需设置）</td></tr>
+    <tr><td><code>/flow</code> · <code>/turn</code> · <code>/ai</code> · <code>/vision</code></td><td>期末使用：自动取放流程、步进转盘、AI 结果回传、视觉检测页（见<a href="final.html">期末页</a>）</td></tr>
   </table>
 
-  <h2>八、复盘</h2>
+  <h2>十、复现（编译与烧录）</h2>
+  <pre><code># 编译（ESP32 core 3.3.10，板卡 LOLIN S2 Mini）
+arduino-cli compile --config-file arduino-cli.local.yaml \
+  --fqbn esp32:esp32:lolin_s2_mini firmware/waferhand
+# 烧录（COM 口以设备管理器为准；只插 USB、不接 12V）
+arduino-cli upload -p COM7 --config-file arduino-cli.local.yaml \
+  --fqbn esp32:esp32:lolin_s2_mini firmware/waferhand</code></pre>
+  <div class="note">
+    烧录后手机搜索 WiFi <code>ArmBot</code>（密码 <code>12345678</code>），浏览器打开 <code>http://192.168.4.1</code>。
+    页面底部“期中夹爪演示”按钮即 <code>/demo</code>；顶部有 AI 检测卡片与期末流程按钮，期中阶段可忽略。
+  </div>
+
+  <h2>十一、复盘</h2>
   <p>
     这个项目最大的坑不在代码，而在“看起来都对”的物理层：没有共地、舵盘没压紧、
     打印件朝向不对、温度参数残留。它们的共同点是——现象很像软件问题，但根因都在硬件。
@@ -215,10 +397,14 @@ GET /status             查询目标/当前角度 JSON</code></pre>
     我后来固定了一套排查顺序：<b>电源 → 地线 → 信号 → 机械 → 固件</b>。
     每一层先用万用表或肉眼确认，再往下走，效率比反复改代码高得多。
   </p>
+  <p>
+    另一个收获是“可降级的设计”：统一固件里把期末功能全部做成可选项（<code>HAS_ELBOW</code>、传感器模拟、
+    NVS 配置），期中部分永远是能独立跑通的最小闭环，这样即使期末扩展出问题，中期作品仍然完整可用。
+  </p>
 
   <footer>
-    <div>© 2026 Azathothex · 中期开发日志</div>
-    <div><a href="index.html">返回首页</a></div>
+    <div>© 2026 Azathothex · 中期项目开发日志</div>
+    <div><a href="index.html">返回首页</a> · <a href="final.html">期末项目 →</a></div>
   </footer>
 
 </div>
