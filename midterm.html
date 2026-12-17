@@ -30,7 +30,7 @@
     <div class="card"><b>项目一句话</b><div class="v">一个连上 WiFi 就能用手机操控的三轴桌面机械臂</div></div>
     <div class="card"><b>我的角色</b><div class="v">独立完成：方案、结构、接线、固件、调试、文档</div></div>
     <div class="card"><b>关键器件</b><div class="v">ESP32-S2 Mini / 9g 舵机 ×3 / 3D 打印件 ×20</div></div>
-    <div class="card"><b>当前状态</b><div class="v"><span class="ok">电路通、固件通</span>，机械装配进行中</div></div>
+    <div class="card"><b>当前状态</b><div class="v"><span class="ok">固件统一版编译通过</span>（73%/22%），待烧录、装配、联调</div></div>
   </div>
 
   <h2>一、需求与验收</h2>
@@ -59,7 +59,7 @@
         │  HTTP  (WiFi AP: ArmBot)
         ▼
 ESP32-S2 Mini  ── WebServer + LEDC(PWM)
-        │  GPIO1 / GPIO2 / GPIO3
+        │  GPIO1 底座 / GPIO2 肩 / GPIO4 夹爪（GPIO3 留给肘/第四轴）
         ▼
    3 × 9g 舵机（底座 / 肩 / 夹爪）
 
@@ -84,7 +84,7 @@ ESP32-S2 Mini  ── WebServer + LEDC(PWM)
     <p>对比四个结构方案后选定开源模型 <b>SG90 Robot Arm</b>：底座旋转 + 肩 + 夹爪，共 3 只 9g 舵机，
     与我手头 20 多只舵机、两块 DRV8825、12V 电池组完全匹配。</p>
     <ul>
-      <li>引脚规划：GPIO1 底座、GPIO2 肩、GPIO3 夹爪（预留 GPIO4 给第四轴）</li>
+      <li>引脚规划：GPIO1 底座、GPIO2 肩、GPIO4 夹爪、GPIO3 预留肘（第四轴）</li>
       <li>供电规划：12V 只进降压模块，5V 给舵机与主控，所有 GND 共地</li>
     </ul>
     <div class="ph">照片位：方案草图 / 舵机与开发板实物</div>
@@ -93,12 +93,13 @@ ESP32-S2 Mini  ── WebServer + LEDC(PWM)
   <div class="entry">
     <div class="date">2026-12-09 · 固件 v1</div>
     <h3>WiFi 网页控制第一版</h3>
-    <p>写好 <code>arm_web.ino</code>：AP 模式（ArmBot / 12345678），4 路滑杆、回中/夹紧/松开、
+    <p>写好 <code>arm_web.ino</code>：AP 模式（ArmBot），4 路滑杆、回中/夹紧/松开、
     软限位与 15ms 平滑插值。用 core 自带 LEDC，不依赖 Servo 库。</p>
-    <pre><code>GET /set?a=90&amp;b=90&amp;c=90   设置目标角
-GET /center               全部回中
-GET /grip?g=1             夹爪闭合
-GET /free                 停止输出</code></pre>
+    <pre><code>GET /set?j=0&amp;v=90      设置某关节目标角（j: 0底座 1肩 2肘 3夹爪）
+GET /demo               一键演示序列
+GET /stop               急停并释放舵机
+GET /detach?on=0        恢复舵机出力
+GET /status             查询目标/当前角度 JSON</code></pre>
     <p>烧录后手机能打开控制页，拖滑杆时串口能看到目标角变化，说明链路通。</p>
   </div>
 
@@ -160,6 +161,29 @@ GET /free                 停止输出</code></pre>
     <div class="ph">照片位：打印件全家福 / 底座装配</div>
   </div>
 
+  <div class="entry">
+    <div class="date">2026-12-16 · 固件 v2（统一版）</div>
+    <h3>期中/期末合并到一份固件 <code>waferhand.ino</code></h3>
+    <p>期末仍用同一块 S2 Mini，来回烧两份固件既慢又容易接错。把期中固件升级为统一版：保留手动滑杆与
+    夹爪演示序列（<code>/demo</code>），加入步进转盘（GPIO5/6/7）、两路槽型光耦（GPIO8/9）、
+    取放流程状态机和 AI 结果回传接口。</p>
+    <ul>
+      <li>引脚修正：夹爪实际用 GPIO4，GPIO3 留给肘/第四轴（<code>HAS_ELBOW=false</code> 时不输出）</li>
+      <li>配置项与示教角度存入 NVS，装配后调好一次即可，断电不丢</li>
+      <li>AP 仍为 <code>ArmBot</code>，地址 <code>http://192.168.4.1</code></li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-17 · 编译核对</div>
+    <h3>统一固件编译通过，待烧录</h3>
+    <p>板子尚未插到电脑（无可用 COM 口），先在命令行确认工具链：</p>
+    <pre><code>arduino-cli compile --config-file arduino-cli.local.yaml \
+  --fqbn esp32:esp32:lolin_s2_mini firmware/waferhand</code></pre>
+    <p>结果：<span class="ok">Flash 968,782 B（73%），RAM 75,120 B（22%）</span>，编译无报错。
+    下一步：插 USB → 烧录 → 单路舵机定中位 → 三轴装配 → <code>/demo</code> 联调。</p>
+  </div>
+
   <h2>六、踩坑清单</h2>
   <table>
     <tr><th>现象</th><th>根因</th><th>解决</th></tr>
@@ -175,12 +199,11 @@ GET /free                 停止输出</code></pre>
   <h2>七、固件说明</h2>
   <table>
     <tr><th>接口</th><th>作用</th></tr>
-    <tr><td><code>/set?a=&amp;b=&amp;c=</code></td><td>设置三路目标角（软限位 30~150）</td></tr>
-    <tr><td><code>/center</code></td><td>全部回中</td></tr>
-    <tr><td><code>/grip?g=1|0</code></td><td>夹爪闭合 / 张开</td></tr>
+    <tr><td><code>/set?j=0..3&amp;v=20..160</code></td><td>设置某关节目标角（j: 0 底座 / 1 肩 / 2 肘 / 3 夹爪）</td></tr>
     <tr><td><code>/demo</code></td><td>一键演示序列（回中→开合→底座扫掠）</td></tr>
-    <tr><td><code>/stop</code> · <code>/free</code></td><td>急停 / 释放舵机出力</td></tr>
-    <tr><td><code>/status</code></td><td>返回当前角度 JSON</td></tr>
+    <tr><td><code>/stop</code> · <code>/detach?on=0</code></td><td>急停并释放舵机出力 / 恢复出力</td></tr>
+    <tr><td><code>/status</code></td><td>返回目标角、当前角、传感器、流程状态 JSON</td></tr>
+    <tr><td><code>/cfg</code></td><td>期末示教参数（存入 NVS，掉电不丢）</td></tr>
   </table>
 
   <h2>八、复盘</h2>

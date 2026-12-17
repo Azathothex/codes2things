@@ -11,10 +11,14 @@
 .
 ├── index.html      首页：个人简介、两个项目入口、时间线
 ├── midterm.html    中期开发日志（方案对比、打印翻车、接线排查、固件）
-├── final.html      期末项目设计卡 + 开发日志
+├── final.html      期末项目设计卡 + 开发日志（WaferHand 晶圆传输机械臂）
+├── vision.html     晶圆外观检测页（单文件纯前端，可离线运行）
 ├── style.css       全站样式（暗色技术风，响应式）
-└── assets/         图片资源（按项目分子目录）
+├── assets/         图片资源（按项目分子目录）
 ```
+
+> 固件与结构件在课程工作目录：`esp32-arm/firmware/waferhand/`（统一固件）、
+> `esp32-arm/mechanical/wafer_fork.py`（叉爪参数化生成器，输出 `wafer_fork.stl`）。
 
 ## 本地预览
 

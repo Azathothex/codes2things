@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>期末项目 · 半导体晶圆传输机械臂 | Azathothex</title>
+<title>期末项目 · WaferHand 晶圆传输机械臂 | Azathothex</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +14,7 @@
     <div class="links">
       <a href="index.html">首页</a>
       <a href="midterm.html">中期日志</a>
+      <a href="vision.html">视觉检测页</a>
     </div>
   </nav>
 
@@ -22,92 +23,208 @@
     <div class="sub">期末 Hackathon 项目｜B2712 半导体班｜2026-12-19 → 12-20</div>
     <p class="lead">
       一条产线里，晶圆要在几十台设备之间被反复搬运、对准、检测，而人是最主要的污染源。
-      我用中期那台 3 轴机械臂做骨架，加上晶圆叉爪、对射传感器和 AI 视觉，做一台
-      能演示“取片—传输—检测—放回”的桌面级晶圆传输设备原型。
+      我用中期那台 3 轴机械臂做骨架，末端换成 3D 打印晶圆叉爪，加上对射传感器、步进转盘和
+      浏览器端视觉检测，做一台能演示“取片—传输—对准—放片—检测”的桌面级晶圆传输设备原型。
     </p>
   </header>
 
   <div class="grid">
     <div class="card"><b>一句话 POV</b><div class="v">让机械臂替人完成晶圆搬运与外观检测，减少污染与破片</div></div>
     <div class="card"><b>课程落点</b><div class="v">晶圆传输、洁净度、对准、封装前检测</div></div>
-    <div class="card"><b>复用中期</b><div class="v">底座、关节、网页控制、供电框架</div></div>
-    <div class="card"><b>双赛道</b><div class="v">课程 Hackathon + TRAE AI 硬件</div></div>
+    <div class="card"><b>复用中期</b><div class="v">底座、肩关节、网页控制、12V 锂电供电框架</div></div>
+    <div class="card"><b>当前进度（12-17）</b><div class="v"><span class="ok">固件编译通过</span>、<span class="ok">叉爪 STL 完成</span>、<span class="ok">视觉页完成</span>；待烧录 / 打印 / 实测</div></div>
   </div>
 
   <h2>一、为什么它是“半导体设备”</h2>
   <table>
     <tr><th>产线环节</th><th>真实设备</th><th>我的原型怎么对应</th></tr>
-    <tr><td>晶圆盒到设备之间搬运</td><td>EFEM / 晶圆传输机械臂</td><td>三轴臂 + 3D 打印叉爪，取放亚克力“晶圆”</td></tr>
-    <tr><td>片位检测</td><td>光电 / 映射传感器</td><td>红外对射判断槽位有无片</td></tr>
-    <tr><td>对准</td><td>预对准机（Aligner）</td><td>步进转盘旋转 + 缺口检测</td></tr>
-    <tr><td>外观检测</td><td>AOI 光学检测</td><td>摄像头 + AI 识别划痕/污点</td></tr>
-    <tr><td>洁净要求</td><td>洁净室 / 防静电</td><td>少胶水、走线隐藏、结构件全打印</td></tr>
+    <tr><td>晶圆盒到设备之间搬运</td><td>EFEM / 晶圆传输机械臂</td><td>三轴臂 + 3D 打印叉爪，从载台下方托起 Ø100 亚克力“晶圆”</td></tr>
+    <tr><td>片位检测</td><td>光电 / 映射传感器</td><td>EE-SX670-WR 槽型光耦判断叉爪与工位有无片（未接时可用软件模拟）</td></tr>
+    <tr><td>对准</td><td>预对准机（Aligner）</td><td>42 步进 + DRV8825 转盘，每次转 90°，演示“转位后重新取片”</td></tr>
+    <tr><td>外观检测</td><td>AOI 光学检测</td><td><a href="vision.html">vision.html</a>：局部背景扣除 + 连通域，判“合格 / 划痕 / 污点”，结果回传控制台</td></tr>
+    <tr><td>洁净要求</td><td>洁净室 / 防静电</td><td>全打印结构、走线隐藏、叉指贴硅胶垫、低速搬运（60°/s）</td></tr>
   </table>
   <div class="note">
     课程要求“能讲清半导体工艺原理”。这个项目的讲法是：晶圆为什么必须机械搬运（人因污染与破片），
-    搬运中如何保证不碰伤（叉爪支撑面、限位、速度曲线），以及检测如何前移到封装之前。
+    搬运中如何保证不碰伤（叉指从下方托住、后挡弧防滑、限位与速度曲线），
+    以及检测如何前移到封装之前（外观缺陷越早发现，封装成本越低）。
   </div>
 
   <h2>二、系统架构</h2>
-  <pre><code>┌─────────────── 手机 / 电脑浏览器 ───────────────┐
-│  控制面板：取片 / 放片 / 开始检测 / 急停          │
-└───────────────────┬─────────────────────────────┘
-                    │ WiFi (AP 或 STA)
-                    ▼
-        ESP32-S2 Mini（主控 / Web 服务 / PWM）
-        ├─ GPIO1/2/3 → 3 × 舵机（底座、肩、夹爪）
-        ├─ GPIO4/5   → 步进驱动器（转盘 / 第四轴）
-        ├─ GPIO6     → 红外对射（有片 / 无片）
-        └─ GPIO7     → 限位 / 归零
-                    │
-                    ▼
-        12V 3S 锂电 → 5V 降压 → 舵机与主控（共地）
-                    │
-                    ▼
-        可选：PC / ESP32-S3-CAM → AI 缺陷检测 → 结果回传网页</code></pre>
+  <pre><code>┌──────────── 手机 / 电脑浏览器 ────────────┐
+│  控制台 http://192.168.4.1                │
+│  滑杆 · 一键全流程 · 示教 · 急停 · AI 结果卡 │
+└──────────────────┬────────────────────────┘
+                   │ WiFi AP "ArmBot"
+                   ▼
+      ESP32-S2 Mini（Web 服务 + LEDC + 步进脉冲）
+      ├─ GPIO1 底座舵机   ├─ GPIO2 肩舵机
+      ├─ GPIO3 肘（预留）  ├─ GPIO4 夹爪（夹住叉爪手柄）
+      ├─ GPIO5/6/7 → DRV8825 → 42 步进（转盘，1/16 细分 3200 步/圈）
+      ├─ GPIO8 → EE-SX670-WR 槽型光耦（叉爪片位，10k 上拉 3.3V）
+      ├─ GPIO9 → EE-SX670-WR 槽型光耦（工位片位，10k 上拉 3.3V）
+      └─ /vision 内嵌视觉页  +  /ai 结果回传接口
+                   │
+12V 3S 锂电 → 船型开关 → 固定 5V/3A 降压 → 舵机 + S2（共地）
+                              └→ 12V 直供 DRV8825 的 VMOT
+      （舵机信号以 GND 为参考：电源、舵机、主控、DRV8825、光耦必须共地）</code></pre>
 
-  <h2>三、硬件清单</h2>
+  <h2>三、晶圆叉爪（Wafer Fork）设计</h2>
+  <p>
+    叉爪是期末新增的核心结构件，用一个“被夹爪夹住的手柄”接在中期机械臂末端：
+    期中演示时夹爪直接夹物，期末把叉爪手柄塞进夹爪即可切换，不用改任何结构件。
+    建模用参数化脚本 <code>esp32-arm/mechanical/wafer_fork.py</code> 直接生成二进制 STL。
+  </p>
+
+  <svg viewBox="0 0 540 330" width="100%" role="img" aria-label="晶圆叉爪顶视图" style="background:#0a0f15;border:1px solid #22303f;border-radius:14px;max-width:600px">
+    <!-- 晶圆参考圆 -->
+    <circle cx="364" cy="160" r="160" fill="rgba(106,169,255,.08)" stroke="#6aa9ff" stroke-width="1.6" stroke-dasharray="7 6"/>
+    <text x="364" y="164" fill="#6aa9ff" font-size="13" text-anchor="middle">Ø100 晶圆（参考）</text>
+    <!-- 叉爪本体 -->
+    <path d="M60,179.2 L156,179.2 L226.4,300.8 L444,300.8 L463.2,288 L463.2,268.8 L239.2,256 L239.2,64 L463.2,51.2 L463.2,32 L444,19.2 L226.4,19.2 L156,140.8 L60,140.8 Z"
+          fill="rgba(57,208,195,.16)" stroke="#39d0c3" stroke-width="2"/>
+    <!-- 后挡弧 -->
+    <path d="M246.7,29.7 L233.7,42.7 L222.1,56.9 L212.1,72.3 L203.8,88.7 L197.2,105.8 L192.5,123.5 L189.6,141.7 L188.6,160.0 L189.6,178.3 L192.5,196.5 L197.2,214.2 L203.8,231.3 L212.1,247.7 L222.1,263.1 L233.7,277.3 L246.7,290.3 L255.2,280.8 L243.2,268.8 L232.5,255.6 L223.2,241.3 L215.5,226.1 L209.4,210.2 L205.0,193.8 L202.3,177.0 L201.4,160.0 L202.3,143.0 L205.0,126.2 L209.4,109.8 L215.5,93.9 L223.2,78.7 L232.5,64.4 L243.2,51.2 L255.2,39.2 Z"
+          fill="rgba(246,173,85,.45)" stroke="#f6ad55" stroke-width="1.6"/>
+    <!-- 标注 -->
+    <text x="30" y="166" fill="#8ea0b6" font-size="11">手柄 30×12×6</text>
+    <text x="30" y="180" fill="#8ea0b6" font-size="11">（夹爪夹持）</text>
+    <text x="300" y="318" fill="#8ea0b6" font-size="11" text-anchor="middle">右叉指（y=+30…+44，贴硅胶垫）</text>
+    <text x="300" y="14" fill="#8ea0b6" font-size="11" text-anchor="middle">左叉指（y=−30…−44）</text>
+    <text x="124" y="96" fill="#f6ad55" font-size="11">后挡弧 R50.8–54.8</text>
+    <text x="124" y="110" fill="#f6ad55" font-size="11">包角 132°–228°，高 7mm</text>
+    <line x1="176" y1="102" x2="204" y2="118" stroke="#f6ad55" stroke-width="1"/>
+    <text x="420" y="240" fill="#8ea0b6" font-size="11">总长 126</text>
+    <line x1="60" y1="324" x2="463" y2="324" stroke="#8ea0b6" stroke-width="1" stroke-dasharray="4 4"/>
+  </svg>
+  <p class="meta">图：叉爪顶视图（由 <code>wafer_fork.py</code> 的同一套参数生成；示意，非等比例渲染）。</p>
+
+  <table>
+    <tr><th>参数</th><th>数值</th><th>为什么</th></tr>
+    <tr><td>外形</td><td>126 × 88 × 10.5 mm</td><td>能放进 Bambu A1 mini 一盘打印</td></tr>
+    <tr><td>手柄</td><td>30 × 12 × 6 mm，后段加厚</td><td>被中期夹爪夹住，12×6 截面两个方向都能夹</td></tr>
+    <tr><td>叉指</td><td>两片，内距 60 mm（y=±30），板厚 3.5 mm</td><td>从晶圆下方滑入，中间镂空像真实叉式末端执行器</td></tr>
+    <tr><td>后挡弧</td><td>内径 R50.8（比晶圆大 0.8 mm），包角 96°，高 7 mm</td><td>抬肩时叉爪后仰，晶圆靠住挡弧不滑落；滑入时挡弧始终在晶圆近端外侧，不挡路</td></tr>
+    <tr><td>适配晶圆</td><td>Ø100 mm 亚克力圆片 / 4 寸硅片</td><td>亚克力便宜、安全、不易碎，适合课堂演示</td></tr>
+    <tr><td>重量（估）</td><td>约 12–18 g（PLA，15–20% 填充）</td><td>9g 舵机带得动；若超重可降到 2 层底 + 10% 填充</td></tr>
+  </table>
+
+  <div class="note">
+    <b>取放原理：</b>低位肩角时，叉爪从晶圆<b>下方</b>扫入（底座旋转带入）→ 抬肩 2–3 mm，晶圆落到两根叉指上并靠住后挡弧 →
+    抬到搬送高度、底座转到目标工位 → 降到低位，晶圆被载台托住 → 底座反向转出，叉爪从晶圆下方抽离，晶圆留在载台。
+    叉指上表面贴 1 mm 硅胶垫/橡胶条防划伤并增加摩擦；挡弧内侧同样可贴。
+  </div>
+
+  <table>
+    <tr><th>切片参数（Bambu Studio）</th><th>建议</th></tr>
+    <tr><td>材料 / 温度</td><td>PLA Basic，220℃ / 热床 65℃（不要用 PETG 的 255℃ 预设打 PLA）</td></tr>
+    <tr><td>层高 / 壁厚</td><td>0.2 mm，3 壁</td></tr>
+    <tr><td>填充</td><td>15–20% gyroid（叉指细长，别低于 10%）</td></tr>
+    <tr><td>摆放 / 支撑</td><td>底面（z=0）贴床平放，无需支撑；可加 5 mm Brim 防翘边</td></tr>
+    <tr><td>耗时</td><td>约 40–70 分钟（以切片器估算为准）</td></tr>
+  </table>
+
+  <h2>四、自动传输流程（状态机）</h2>
+  <p>
+    三个工位都在同一底座半径上，因此整个流程只需要“三个工位底座角 + 三个肩角 + 两个退回角”：
+    <code>baseA / baseT / baseB</code>、<code>shLow / shLift / shHigh</code>、<code>park / retractB</code>。
+    机械装配完成后的真实角度事先不知道，所以做成<b>网页示教</b>：手动摆好姿态，点“记当前”即写入主控 NVS，掉电不丢。
+  </p>
+  <pre><code>一键全流程（A 取片 → 转盘 T 放片 → 转盘 +90° → T 再取片 → B 放片）：
+  停靠(park) 高位(shHigh)
+   → 低位(shLow)
+   → 底座进 A 位（叉爪扫入晶圆 A 下方）
+   → 抬升(shLift)            ← 光耦 S1 应检到“叉爪有片”
+   → 底座进 T 位（步进转盘位）
+   → 低位(shLow)             ← 光耦 S2 应检到“工位有片”
+   → 底座退回 park（叉爪从晶圆下方抽离）
+   → 步进转盘 +90°，等步进脉冲走完
+   → 底座再进 T 位 → 抬升(shLift)
+   → 底座进 B 位 → 低位(shLow) → 晶圆留在 B 台
+   → 底座退到 retractB（从 T、B 之间低位抽离）→ 高位(shHigh) → 回 park，完成
+
+A→B 直传：同样的动作，不经过转盘 T，用来看单次取放动作是否干净利落。</code></pre>
+  <p>
+    流程是<b>非阻塞状态机</b>：每一步等舵机到位（±0.6°）或步进脉冲走完再做下一步；
+    实物光耦没接时，可在控制台勾选“传感器模拟”，流程自动填写有片/无片并照常演示；
+    接了光耦就取消勾选，取片后若 S1 没检到片，流程会立刻报“异常：叉爪未检到片”并停下。
+  </p>
+
+  <h2>五、硬件清单</h2>
   <table>
     <tr><th>模块</th><th>型号 / 规格</th><th>数量</th><th>状态</th></tr>
-    <tr><td>主控</td><td>ESP32-S2 Mini</td><td>1</td><td class="ok">已有</td></tr>
-    <tr><td>关节舵机</td><td>9g 模拟舵机</td><td>3</td><td class="ok">已有</td></tr>
-    <tr><td>转盘 / 第四轴</td><td>42 步进 + DRV8825</td><td>1 套</td><td class="ok">已有</td></tr>
-    <tr><td>晶圆叉爪</td><td>3D 打印 + 硅胶垫</td><td>1</td><td class="dim">待设计</td></tr>
-    <tr><td>片位检测</td><td>红外对射 / TCRT5000</td><td>2</td><td class="dim">待采购</td></tr>
-    <tr><td>视觉</td><td>ESP32-S3-CAM 或手机</td><td>1</td><td class="dim">可选</td></tr>
-    <tr><td>显示</td><td>0.96 寸 OLED（I2C）</td><td>1</td><td class="dim">可选</td></tr>
-    <tr><td>“晶圆”</td><td>直径 100mm 亚克力圆片</td><td>3</td><td class="dim">待加工</td></tr>
+    <tr><td>主控</td><td>LOLIN ESP32-S2 Mini</td><td>1</td><td class="ok">已有（固件编译通过 73%/22%，待烧录）</td></tr>
+    <tr><td>关节舵机</td><td>9g 模拟舵机（底座 / 肩 / 夹爪）</td><td>3</td><td class="ok">已有（待装配）</td></tr>
+    <tr><td>晶圆叉爪</td><td>3D 打印 PLA，126×88×10.5 mm</td><td>1</td><td class="dim">STL 已生成，待打印</td></tr>
+    <tr><td>转盘 / 第四轴</td><td>42 步进 17PY-Z249B + DRV8825（1/16 细分）</td><td>1 套</td><td class="ok">已有（待接线）</td></tr>
+    <tr><td>片位检测</td><td>EE-SX670-WR 槽型光耦（NPN 开集）+ 10 kΩ 上拉 3.3V</td><td>2</td><td class="dim">已选型待购</td></tr>
+    <tr><td>“晶圆”</td><td>Ø100 mm 亚克力圆片（2 mm 厚）或 4 寸硅片</td><td>3</td><td class="dim">待购 / 待加工</td></tr>
+    <tr><td>供电</td><td>12V 3S 2200mAh 锂电 + 固定 5V/3A 降压</td><td>1 套</td><td class="ok">已有（上电前先测 5.0–5.2V）</td></tr>
+    <tr><td>防划 / 防滑</td><td>1 mm 自粘硅胶垫 / 橡胶条</td><td>若干</td><td class="dim">待购</td></tr>
+    <tr><td>视觉</td><td>手机或电脑浏览器 + <a href="vision.html">vision.html</a></td><td>—</td><td class="ok">页面与算法已完成，待实拍校准阈值</td></tr>
+    <tr><td>显示（可选）</td><td>0.96 寸 OLED I2C</td><td>1</td><td class="dim">可选，不影响主流程</td></tr>
   </table>
 
-  <h2>四、软件架构</h2>
+  <h2>六、固件接口</h2>
   <table>
-    <tr><th>层</th><th>内容</th></tr>
-    <tr><td>固件</td><td>ESP32 Arduino：Web 服务、舵机/步进控制、传感器读取、状态机（取片→搬运→放片）</td></tr>
-    <tr><td>网页</td><td>单页控制台：手动滑杆、自动流程、实时状态、检测结果</td></tr>
-    <tr><td>AI 服务</td><td>PC 端 Python：摄像头取图 → 预处理 → 模型/边缘检测 → 返回“合格/划痕/污点”</td></tr>
-    <tr><td>通信</td><td>HTTP / WebSocket；AI 结果以 JSON 回传网页</td></tr>
+    <tr><th>接口</th><th>作用</th></tr>
+    <tr><td><code>GET /</code></td><td>控制台网页（滑杆、一键全流程、示教、AI 结果卡）</td></tr>
+    <tr><td><code>GET /vision</code></td><td>内嵌的晶圆外观检测页（AOI Lite）</td></tr>
+    <tr><td><code>GET /status</code></td><td>JSON：目标/当前角度、光耦状态、流程阶段、步进角度、AI 结果</td></tr>
+    <tr><td><code>GET /set?j=0..3&amp;v=20..160</code></td><td>手动设某关节目标角（带软限位、60°/s 限速、1° 死区）</td></tr>
+    <tr><td><code>GET /cfg?baseA=..&amp;shLow=..</code></td><td>修改示教参数并写入 NVS（不传参数则返回全部配置 JSON）</td></tr>
+    <tr><td><code>GET /flow?do=full|ab|stop</code></td><td>启动全流程 / A→B 直传 / 停止流程</td></tr>
+    <tr><td><code>GET /turn?deg=90</code></td><td>步进转盘相对转动（非阻塞，按每圈步数与速度换算脉冲）</td></tr>
+    <tr><td><code>GET /ai?res=ok|scratch|spot&amp;score=&amp;note=</code></td><td>视觉页回传检测结果，显示在控制台状态卡</td></tr>
+    <tr><td><code>GET /demo</code></td><td>期中三轴夹爪演示序列（未装叉爪时用）</td></tr>
+    <tr><td><code>GET /stop</code> · <code>/detach?on=0</code></td><td>急停并释放舵机 / 恢复出力</td></tr>
   </table>
+  <div class="warnbox">
+    安全：12V 只进降压模块和 DRV8825 的 VMOT，绝不直接接舵机或主控；所有 GND 必须共地；
+    光耦上拉只能接 3.3V（ESP32 IO 不耐 5V）；烧录时只插 USB，运行时不插 USB，防止电源倒灌。
+  </div>
 
-  <h2>五、里程碑</h2>
+  <h2>七、AI 外观检测（AOI Lite）</h2>
+  <p>
+    检测页是一个纯前端的单文件网页（<a href="vision.html">vision.html</a>），不依赖安装环境、不联网、不上传图片：
+    手机连上 ArmBot 热点后打开 <code>http://192.168.4.1/vision</code>（由主控直接提供），拍照或上传照片即可；
+    在 HTTPS 的 GitHub Pages 上打开时还能开启实时摄像头。
+  </p>
+  <pre><code>取景 → 中心裁成正方形 → 灰度化 → 积分图求局部均值（背景扣除）
+     → 残差 &gt; 阈值 的像元（仅晶圆圆内）→ 8 邻域连通域
+     → 面积 / 包围盒长宽比 → 长条状=“划痕”，块状=“污点”（极小噪点忽略）
+     → 总缺陷占比 &lt; 0.8% ⇒ 合格，否则按面积占比判划痕 / 污点
+     → 点“上报检测结果” → GET /ai → 控制台 AI 卡片显示（合格/划痕/污点 + 置信度）</code></pre>
+  <p>
+    选规则化机器视觉而不是训练模型，是为了现场可解释、可调阈值、零网络依赖；
+    “AI 检测”的落点是替代人眼在封装前做外观筛查。阈值与晶圆占比两个滑杆可在现场按光照微调。
+  </p>
+
+  <h2>八、里程碑与当前进度</h2>
   <table>
-    <tr><th>时间</th><th>目标</th><th>验收</th></tr>
-    <tr><td>12-15 ~ 12-18</td><td>中期机械臂装配完成、三轴联调</td><td>网页能完成夹取移动</td></tr>
-    <tr><td>12-19 上午</td><td>Hackathon 里程碑 1：项目介绍 + 硬件展示</td><td>能现场演示一个完整动作</td></tr>
-    <tr><td>12-19 下午 ~ 12-20</td><td>里程碑 2/3：加装叉爪与传感器，联调自动流程</td><td>取片—放片可一键完成</td></tr>
-    <tr><td>12-21 ~ 12-25</td><td>接入 AI 检测，录制演示视频</td><td>检测结果能显示在网页</td></tr>
+    <tr><th>时间</th><th>目标</th><th>验收</th><th>状态</th></tr>
+    <tr><td>12-15 ~ 12-18</td><td>中期机械臂装配完成、三轴联调</td><td>网页能完成夹取移动</td><td class="dim">装配/烧录待做</td></tr>
+    <tr><td>12-19 上午</td><td>Hackathon 里程碑 1：项目介绍 + 硬件展示</td><td>现场演示完整动作</td><td class="dim">待现场</td></tr>
+    <tr><td>12-19 下午 ~ 12-20</td><td>里程碑 2/3：叉爪 + 传感器 + 自动流程</td><td>取片—放片一键完成</td><td class="dim">代码/模型就绪，待实测</td></tr>
+    <tr><td>12-21 ~ 12-25</td><td>AI 检测实拍校准 + 演示视频 + 提交</td><td>检测结果能显示在网页</td><td class="dim">页面就绪，待校准</td></tr>
   </table>
+  <div class="note">
+    <b>截至 12-17 已完成（本地已验证）：</b>统一固件 <code>waferhand.ino</code> 编译通过（Flash 968,782 B = 73%，RAM 75,120 B = 22%）；
+    叉爪参数化脚本与 STL（126×88×10.5 mm）；内嵌控制台与视觉检测页（JS 语法检查通过）；HTML 日志站点更新。<br>
+    <b>待做（需要实物/网络）：</b>烧录固件 → 装底座/肩/夹爪 → 打印叉爪 → 买光耦与亚克力片 → 示教 7 个角度 → 实拍校准视觉阈值 → 拍演示视频。
+  </div>
 
-  <h2>六、风险与降级</h2>
+  <h2>九、风险与降级</h2>
   <table>
     <tr><th>风险</th><th>降级方案</th></tr>
-    <tr><td>舵机扭矩不足以带叉爪</td><td>换 MG90S 金属齿轮；缩短力臂；减重叉爪</td></tr>
-    <tr><td>步进转盘同轴度差</td><td>先直驱低速，不加齿轮</td></tr>
-    <tr><td>AI 检测来不及</td><td>先用 OpenCV 边缘/阈值做“污点检测”，不上模型</td></tr>
-    <tr><td>传感器不够</td><td>用限位开关 + 按钮替代，仍满足“≥2 个联动”</td></tr>
-    <tr><td>现场 WiFi 干扰</td><td>AP 模式直连，不依赖路由器</td></tr>
+    <tr><td>舵机扭矩不足以带叉爪 + 晶圆</td><td>减薄叉爪/降低填充减重；换 MG90S 金属齿轮；缩短力臂</td></tr>
+    <tr><td>步进转盘同轴度差 / 不转</td><td>先直驱低速（当前默认 800 步/秒）；仍不行则用“A→B 直传”流程 + 手拨转盘演示对准</td></tr>
+    <tr><td>光耦到货晚 / 接线出错</td><td>控制台“传感器模拟”开关直接演示完整流程；仍满足“≥2 个执行器/传感器联动”</td></tr>
+    <tr><td>视觉拍摄反光 / 阈值不稳</td><td>现场调“阈值 + 晶圆占比”；仍不行则用带污点/划痕的对比样片演示判定</td></tr>
+    <tr><td>现场 WiFi 干扰</td><td>主控 AP 直连，不依赖路由器</td></tr>
   </table>
 
-  <h2>七、开发记录</h2>
+  <h2>十、开发记录</h2>
 
   <div class="entry">
     <div class="date">2026-12-15 · 立项</div>
@@ -123,25 +240,49 @@
   </div>
 
   <div class="entry">
-    <div class="date">待更新</div>
-    <h3>叉爪设计与打印</h3>
-    <p class="dim">记录叉爪的尺寸、支撑面、硅胶垫，以及第一次取片测试的结果。</p>
+    <div class="date">2026-12-16 · 固件统一</div>
+    <h3>一份固件同时跑期中与期末</h3>
+    <p>期中演示和期末流程共用同一块 S2 Mini，没必要来回烧两份固件。决定把<code>waferhand.ino</code>做成统一固件：
+    手动滑杆与夹爪演示保留（期中），新增步进、光耦、流程状态机和 AI 回传（期末）。</p>
+    <ul>
+      <li>引脚扩容：舵机仍为 GPIO1/2/4；步进 STEP/DIR/EN = GPIO5/6/7；光耦 S1/S2 = GPIO8/9</li>
+      <li>关键设计：机械真实角度装配前未知 → 把 7 个姿态参数做成<b>网页示教 + NVS 保存</b>，不写死</li>
+      <li>流程做成非阻塞状态机；光耦未接时用“传感器模拟”保证仍可完整演示</li>
+      <li>首次编译通过：Flash 73%，RAM 22%（使用发行版 <code>lolin_s2_mini</code> 默认参数，CDC On Boot 默认开启）</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-17 · 叉爪 + 流程 + 视觉页</div>
+    <h3>把能在电脑上做完的部分一次做完</h3>
+    <p>板子还没插上电脑，所以先把不依赖实物的部分全部落地：叉爪模型、自动流程、检测页、控制台。</p>
+    <ul>
+      <li><b>叉爪</b>：按中期打印件真实尺寸推算接口——手柄 30×12×6 mm 由夹爪夹持；两叉指内距 60 mm、板厚 3.5 mm；
+        后挡弧内径 R50.8 mm、包角 96°、高 7 mm。用纯 Python 生成二进制 STL（228 个三角面，126×88×10.5 mm）。</li>
+      <li><b>自动流程</b>：A 取片 → 转盘 T 放片 → 步进 +90° → T 再取片 → B 放片；A→B 直传为短流程。</li>
+      <li><b>视觉页</b>：单文件前端，积分图局部背景扣除 + 阈值 + 连通域 + 长宽比分类，判合格/划痕/污点，
+        一键 GET <code>/ai</code> 回传控制台。</li>
+      <li><b>踩坑</b>：内嵌在 C++ 原始字符串里的 JS 写了匿名 <code>function</code> 回调，Arduino 预处理器把它
+        误认成 C++ 函数原型并插入 <code>function(c);</code> 导致编译失败；把两处 JS 全部改写为箭头函数后
+        <span class="ok">编译通过</span>（Flash 73% / RAM 22%）。</li>
+    </ul>
+    <div class="ph">照片位：叉爪打印件（待打印后替换） / 控制台截图</div>
   </div>
 
   <div class="entry">
     <div class="date">待更新</div>
-    <h3>传感器与自动流程</h3>
-    <p class="dim">记录对射传感器的安装位置、阈值调试、取放状态机。</p>
+    <h3>烧录与装配联调</h3>
+    <p class="dim">待补：烧录日志、舵机中位、三轴限位实测、降压模块空载电压。</p>
   </div>
 
   <div class="entry">
     <div class="date">待更新</div>
-    <h3>AI 检测联调</h3>
-    <p class="dim">记录取图、预处理、判定逻辑与网页展示。</p>
+    <h3>叉爪取片实测 / 光耦与转盘 / 视觉实拍</h3>
+    <p class="dim">待补：取片成功率、叉爪打印参数、光耦阈值、转盘角度误差、真实晶圆照片的检测结果。</p>
   </div>
 
   <footer>
-    <div>© 2026 Azathothex · 期末项目</div>
+    <div>© 2026 Azathothex · 期末项目 · Last update: 2026-12-17</div>
     <div><a href="index.html">返回首页</a></div>
   </footer>
 
