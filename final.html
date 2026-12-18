@@ -33,7 +33,7 @@
     <div class="card"><b>一句话 POV</b><div class="v">让机械臂替人完成晶圆搬运与外观检测，减少污染与破片</div></div>
     <div class="card"><b>课程落点</b><div class="v">晶圆传输、洁净度、对准、封装前检测</div></div>
     <div class="card"><b>复用中期</b><div class="v">底座偏航、肩关节、夹爪、网页控制、12V 锂电供电框架；叉爪手柄塞进夹爪即切换</div></div>
-    <div class="card"><b>当前进度（12-18 凌晨）</b><div class="v"><span class="ok">固件已烧录到 S2 Mini（COM7 校验通过，含 turnPct）</span>、<span class="ok">5 个 STL + 2 张切割图</span>、<span class="ok">3D 扫掠校核全 PASS</span>、<span class="ok">视觉页</span>；待打印 / 切割 / 装配 / 实测</div></div>
+    <div class="card"><b>当前进度（12-18 上午）</b><div class="v"><span class="ok">固件已烧录到 S2 Mini（COM7 校验通过，含 turnPct）</span>、<span class="ok">3 盘打印包（30 件 = 旧机械臂 20 + 期末新 10，已校核）</span>、<span class="ok">2 张切割图</span>、<span class="ok">3D 扫掠校核全 PASS</span>、<span class="ok">视觉页</span>；待打印 / 切割 / 装配 / 实测</div></div>
   </div>
 
   <h2>一、为什么它是“半导体设备”</h2>
@@ -73,14 +73,20 @@
   <h2>三、机械设计：叉爪 + 琴键式晶圆座 + 边缘摩擦轮</h2>
   <p>
     整套结构件由参数化脚本 <code>esp32-arm/mechanical/waferhand_parts.py</code> 一次生成：
-    5 个 STL（<code>wafer_fork / wafer_station / stepper_riser / rim_wheel / arm_base_ring</code>）、
+    6 个水密实体 STL（<code>wafer_fork / wafer_station_half_L / wafer_station_half_R / stepper_riser / rim_wheel / arm_base_ring</code>，共 10 件）、
     2 张 600×300 激光切割 SVG（底板 + 6 片 Ø100 晶圆排样）和 2 张等轴测预览 PNG。
-    脚本同时做一次<b>3D 扫掠间隙校核</b>（叉爪 × 工位/晶圆/摩擦轮，逐 0.5° 步进），不通过就不算完。
+    脚本同时做<b>3D 扫掠间隙校核</b>（叉爪 × 工位/晶圆/摩擦轮，逐 0.5° 步进）和<b>实体校核</b>（manifold3d：水密、单连通、体积），不通过就不算完。
   </p>
   <img src="assets/assembly_iso.png" alt="整机等轴测预览：底板 + 三座琴键式晶圆座 + 三片晶圆 + T 位步进驱动塔 + A 位插着叉爪" style="width:100%;max-width:760px;display:block;border-radius:14px;border:1px solid #22303f">
   <p class="meta">图 0：脚本直接渲染的整机等轴测预览（<code>assembly_iso.png</code>）：蓝=晶圆座（A/T/B）、青=叉爪（正插在 A 位 LOW 姿态）、橙=步进桥式垫高座（倒挂电机，轴穿顶板）、白=摩擦轮、红=臂座定位环、深灰=600×300 底板。</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate1_stations.png" alt="打印盘 1：晶圆座半件 L/R 共 6 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 1：晶圆座半件 L/R ×3 对（6 件，唯一需树状支撑）</figcaption></figure>
+    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate2_ring_wheel_arm_small.png" alt="打印盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件（14 件，无需支撑）</figcaption></figure>
+    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate3_fork_riser_arm_large.png" alt="打印盘 3：叉爪 + 垫高座 + 旧臂大件 8 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 3：叉爪 + 垫高座 + 旧臂大件 8 件（10 件，无需支撑）</figcaption></figure>
+  </div>
+  <p class="meta">图 0b：三盘 180×180 打印俯视预览（<code>print_ready_20261218/plate*.png</code>，与 3MF/STL 同一坐标）。30 件 = 旧机械臂整机 20 件（沿用已验证的 <code>all20_A1mini.3mf</code> 摆位与朝向，保证与中期装好的底座/夹爪必定能装在一起）+ 期末新增 10 件。</p>
 
-  <h3>3.1 叉爪（wafer_fork.stl，126×88×10.5 mm）</h3>
+  <h3>3.1 叉爪（wafer_fork.stl，126×88×10.5 mm，实体 14.3 cm³）</h3>
   <svg viewBox="0 0 540 330" width="100%" role="img" aria-label="晶圆叉爪顶视图" style="background:#0a0f15;border:1px solid #22303f;border-radius:14px;max-width:600px">
     <circle cx="364" cy="160" r="160" fill="rgba(106,169,255,.08)" stroke="#6aa9ff" stroke-width="1.6" stroke-dasharray="7 6"/>
     <text x="364" y="164" fill="#6aa9ff" font-size="13" text-anchor="middle">Ø100 晶圆（参考）</text>
@@ -98,9 +104,9 @@
     <text x="420" y="240" fill="#8ea0b6" font-size="11">总长 126</text>
     <line x1="60" y1="324" x2="463" y2="324" stroke="#8ea0b6" stroke-width="1" stroke-dasharray="4 4"/>
   </svg>
-  <p class="meta">图 1：叉爪顶视图（与 STL 同一套参数；斜撑把握柄的扭矩分到两条叉轨，后挡弧在抬肩时挡住晶圆防滑）。</p>
+  <p class="meta">图 1：叉爪顶视图（与 STL 同一套参数；斜撑把握柄的扭矩分到两条叉轨，后挡弧在抬肩时挡住晶圆防滑）。注：图中双斜撑 / 双叉轨 / 挡弧均按实体生成——<code>manifold3d</code> 的截面多边形必须逆时针，镜像侧的顺时针多边形曾导致“左半边缺料”，脚本按有向面积自动反转后体积与二维并集理论值 14343 mm³ 完全一致。</p>
 
-  <h3>3.2 琴键式晶圆座（wafer_station.stl，×3 通用）与三姿态</h3>
+  <h3>3.2 琴键式晶圆座（wafer_station_half_L / _R.stl，左右成对，共 3 对 6 件）与三姿态</h3>
   <svg viewBox="0 0 620 290" width="100%" role="img" aria-label="工位侧视与三姿态" style="background:#0a0f15;border:1px solid #22303f;border-radius:14px;max-width:660px">
     <rect x="0" y="250" width="588" height="7" fill="#2b3648"/>
     <text x="8" y="272" fill="#8ea0b6" font-size="11">底板 600×300×3</text>
@@ -152,6 +158,13 @@
     晶圆由“横梁两翼 + 侧叉顶面”四点托住（重心投影在支撑多边形内），中间整块留空给叉爪；
     叉轨（|v|≤44）永远在两侧叉（|v|=47.5–53.5）之间，侧隙 3.5 mm。
   </p>
+  <p>
+    第二版把整个座做成一个 STL，实体化校核（manifold3d）发现它其实是<b>左右两个只在底板槽处相接的连通体</b>（连通数 2）：
+    既不是单件可打印实体，拼缝也刚好落在受力最大的脚耳处。于是改为<b>左右两个单连通半件</b>
+    <code>wafer_station_half_L.stl</code> / <code>wafer_station_half_R.stl</code>：
+    每工位 L + R 对拼成整座，各用 1 条脚耳长槽 M3 锁到底板（2 颗螺丝 + 底板槽），前立柱上伸 4.5 mm 插进横梁翼与侧叉成一体。
+    半件 76×46×65 mm、单连通、体积 8518 mm³；打印时按平台面朝下倒扣排进盘 1。
+  </p>
 
   <table>
     <tr><th>姿态</th><th>叉爪板底 / 板顶 / 弧顶 z</th><th>底座偏航</th><th>用途</th></tr>
@@ -162,11 +175,11 @@
 
   <table>
     <tr><th>零件（脚本生成）</th><th>关键尺寸</th><th>做法 / 在整机里的作用</th></tr>
-    <tr><td><code>wafer_fork.stl</code></td><td>126×88×10.5；握柄 30×12×6；叉轨板厚 3.5；挡弧 R50.8–54.8 / 132°–228° / 高 10.5</td><td>PLA 平放底面打印，无支撑；柄塞进中期夹爪</td></tr>
-    <tr><td><code>wafer_station.stl</code> ×3</td><td>u −6…70，v ±60，z 0–65；立柱 6×8；横梁翼 10×36；侧叉 56×6；脚耳槽 16×4.2</td><td>PLA。A（134°）/ T（90°）/ B（46°）通用；脚耳长槽可调径向 ±8 mm 对中</td></tr>
-    <tr><td><code>stepper_riser.stl</code></td><td>56×56×44；顶板 z 40–44（中心 38×38 通孔），4 腿 0–40，电机耳 ±15.5，脚耳 ±26</td><td>桥式垫高座：42 步进倒挂，轴从顶板中心孔穿上去接摩擦轮</td></tr>
-    <tr><td><code>rim_wheel.stl</code></td><td>毂 Ø14（z 54–70）；鼓 Ø20（z 60.5–69.8）；挡边 Ø22.4</td><td>鼓外计划套一段硅胶管 → 有效 Ø25（R12.5）；毂钻孔/热套 Ø5 压入步进轴</td></tr>
-    <tr><td><code>arm_base_ring.stl</code></td><td>ID 74 / OD 92 / H 12；4 耳螺栓 R43</td><td>红色定位环：套住中期臂底座，4 颗 M3 锁到底板，保证臂座轴线不动</td></tr>
+    <tr><td><code>wafer_fork.stl</code></td><td>126×88×10.5；握柄 30×12×6；叉轨板厚 3.5；斜撑 x 24–57；挡弧 R50.8–54.8 / 132°–228° / 高 10.5；实体 14343 mm³</td><td>PLA 平放底面打印，无支撑（盘 3）；柄塞进中期夹爪</td></tr>
+    <tr><td><code>wafer_station_half_L.stl</code><br><code>wafer_station_half_R.stl</code><br>各 ×3（每工位 L+R 成对，共 6 件）</td><td>半件 76×46×65（u −6…70，v 半侧）；前立柱 6×8、伸进横梁/侧叉 4.5；脚耳带槽 16×4.2（槽心 u=60, |v|=53.75）；横梁翼 10×36；侧叉 56×6；半件 8518 mm³</td><td>PLA <b>倒扣</b>（平台面朝下）排在盘 1；<b>唯一需树状/自动支撑（仅从热床生长，脚耳下方悬空）</b>。A（134°）/ T（90°）/ B（46°）通用；L+R 对拼后 2 条长槽 M3 锁底板，径向可调 ±8 mm</td></tr>
+    <tr><td><code>stepper_riser.stl</code></td><td>56×56×44（含脚耳 70.5×70.5）；顶板 56×56 方框 − 38×38 中心孔，z 40–44；4 腿 0–42，电机耳 ±15.5，脚耳 ±26；16022 mm³</td><td>桥式垫高座：42 步进倒挂，轴从顶板中心孔穿上去接摩擦轮（盘 3，无支撑）</td></tr>
+    <tr><td><code>rim_wheel.stl</code></td><td>毂 Ø14（z 54–70）；鼓 Ø20（z 60.5–69.8）；挡边 Ø22.4；中心 <b>Ø4.5 导孔</b>；高 16、Ø22.4，3836 mm³</td><td>鼓外计划套一段硅胶管 → 有效 Ø25（R12.5）；打印后手钻/铰刀把导孔扩到 Ø5.0 热套到步进轴（盘 2，无支撑）</td></tr>
+    <tr><td><code>arm_base_ring.stl</code></td><td>外 Ø92 / H 12；<b>内腔 = 旧臂底座 0–12 mm 实测轮廓 + 0.45 mm 间隙</b>（120 档 3° 轮廓，半径 30.89–39.95，非圆）；4 耳槽 R43；32545 mm³</td><td>红色定位环：套住中期臂底座（水滴耳轮廓），4 颗 M3 锁到底板，保证臂座轴线不动（盘 2，无支撑）</td></tr>
     <tr><td><code>base_plate_600x300.svg</code></td><td>圆角 R16；环 4 孔 r1.6@R43；三工位各 2 长槽 16×4.4；驱动塔 4 槽 13×4.4</td><td>教学耗材 600×300×3 亚克力（或木板）激光切割；红=切、黑=刻字</td></tr>
     <tr><td><code>wafers_cut_sheet.svg</code></td><td>6 × Ø100 圆 + 50×12 校准条</td><td>同规格 600×300×3 亚克力切“晶圆”；校准条先试切口确认公差</td></tr>
   </table>
@@ -190,6 +203,24 @@
     <b>为什么 LOW 不能偏航（给评审的细节）：</b>叉轨外沿 y=±44 与侧叉内沿 |v|=47.5 只差 3.5 mm，
     底座绕臂轴偏航 1° 就会让叉尖（半径 180 mm）横向移动约 3.2 mm 并扫进侧叉；
     因此必须“抬起（HIGH）—偏航—落下（LOW）”三步走，这也是三姿态设计的由来。
+  </div>
+
+  <h3>3.4 打印装盘：3 盘 180×180，共 30 件，一次交付</h3>
+  <p>
+    旧机械臂 20 个 STL（中期已成功打印过的 <code>all20_A1mini.3mf</code> 摆位与朝向原样沿用，保证跟装好的底座/夹爪/臂节必定能装在一起）
+    与期末新增 10 件，由 <code>esp32-arm/mechanical/build_print_plates.py</code> 用 MaxRects 装箱装成 3 盘（A1 mini 180×180 床，边距 5、件距 5），
+    每盘同时输出 <code>.3mf</code>（每件独立命名）、<code>.stl</code>（合并坐标）和 <code>.png</code> 俯视对照，放在 <code>print_ready_20261218/</code>。
+  </p>
+  <table>
+    <tr><th>盘</th><th>文件（print_ready_20261218/）</th><th>件数 / 最高</th><th>内容</th><th>支撑</th></tr>
+    <tr><td>1</td><td><code>plate1_stations</code></td><td>6 件 / 65.0 mm</td><td>晶圆座半件 L×3 + R×3（同盘成对，倒扣排法：y′=−y、z′=65−z，平台面朝下）</td><td><b>要开树状/自动支撑</b>（仅从热床生长；只托脚耳下方悬空）</td></tr>
+    <tr><td>2</td><td><code>plate2_ring_wheel_arm_small</code></td><td>14 件 / 30.0 mm</td><td><code>arm_base_ring</code> + <code>rim_wheel</code>（z 降 54 → 0–16）+ 旧臂小件 12 件（夹爪壳/齿轮/连杆/支架/右支架）</td><td>不需要</td></tr>
+    <tr><td>3</td><td><code>plate3_fork_riser_arm_large</code></td><td>10 件 / 72.2 mm</td><td><code>wafer_fork</code> + <code>stepper_riser</code> + 旧臂大件 8 件（<code>sg90-robot-base</code>、夹爪底件、罩壳、horn-base、bracket-left 等）</td><td>不需要</td></tr>
+  </table>
+  <p class="meta">脚本逐盘断言：每件 bbox 在 [5, 170] 内且 z min=0（底面贴床）、两两平面包围盒不重叠、名称唯一；3MF 与 STL 的三角数逐盘一致。三盘实体体积 51.1 / 56.8 / 87.5 cm³（合计约 195 cm³，PLA 约 90–130 g）。</p>
+  <div class="note">
+    给朋友打印的规则：<b>PLA、0.2 mm 层高、3 墙、15–20% 填充</b>；优先打开 <code>.3mf</code>（不认再用同名 <code>.stl</code>）；
+    <b>不要自动重排、不要缩放</b>；只有盘 1 开一次树状支撑（仅从热床生长），盘 2/盘 3 全关支撑。更详细的逐盘清单见 <code>print_ready_20261218/给朋友的打印说明.md</code>。
   </div>
 
   <h2>四、自动传输流程（三姿态状态机）</h2>
@@ -223,7 +254,7 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
     <tr><td>片位检测</td><td>场地：<b>光电 ENDSTOP 模块</b> ×2</td><td>原方案 EE-SX670-WR 槽型光耦不必买（清单已注明）</td></tr>
     <tr><td>“晶圆”</td><td>场地：<b>亚克力 600×300×3</b>；另供亚克力圆片</td><td>用 <code>wafers_cut_sheet.svg</code> 激光切 6 片 Ø100×3</td></tr>
     <tr><td>底板</td><td>同上 600×300×3 亚克力（或木板）</td><td><code>base_plate_600x300.svg</code> 激光切割</td></tr>
-    <tr><td>打印件</td><td>自带 PLA（Bambu A1 mini）</td><td>叉爪 ×1、晶圆座 ×3、步进垫高座 ×1、摩擦轮 ×1、臂座定位环 ×1</td></tr>
+    <tr><td>打印件</td><td>自带 PLA（Bambu A1 mini）；已装成 <code>print_ready_20261218/</code> 3 盘 30 件</td><td>叉爪 ×1、晶圆座半件 L/R ×3 对（6 件）、步进垫高座 ×1、摩擦轮 ×1、臂座定位环 ×1（期末新 10 件）+ 旧机械臂 20 件</td></tr>
     <tr><td>其他可用</td><td>场地：船型开关、降压模块、MGN9C、GT2 传动件、磁铁、微型真空泵+吸盘</td><td>船型开关 + 降压模块用于 12V→5V 供电；真空泵/吸盘留作后续扩展</td></tr>
     <tr><td>防划防滑</td><td>自粘硅胶垫 / 硅胶管</td><td>叉轨上表面贴薄硅胶条；摩擦轮鼓外套硅胶管增摩</td></tr>
     <tr><td>供电</td><td>自带 12V 3S 2200mAh 锂电 + 5V/3A 固定降压</td><td>上电前先测 5.0–5.2V；烧录时只插 USB</td></tr>
@@ -267,7 +298,7 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
   <h2>八、赛程与里程碑（按 Hackathon 通知）</h2>
   <table>
     <tr><th>时间</th><th>安排</th><th>我的动作</th></tr>
-    <tr><td>12-18（五）22:00 前</td><td>Day 0：确认组名</td><td>提交组名；今晚打印 5 类件、切底板与晶圆</td></tr>
+    <tr><td>12-18（五）22:00 前</td><td>Day 0：确认组名</td><td>提交组名；3 盘打印包已装好发给朋友一次打完（30 件）+ 激光切底板与 6 片晶圆</td></tr>
     <tr><td>12-19（六）09:50–11:30</td><td>中期展示 + 期末设计卡 + 组员合照（带地点时间戳）</td><td>摆出琴键座 / 叉爪 / 摩擦轮实物与设计卡，拍合照</td></tr>
     <tr><td>12-19 13:00–18:00</td><td>开发</td><td>装配底板、烧录固件、示教肩角/底座角、接片位模块</td></tr>
     <tr><td>12-19 19:00–21:30</td><td>夜间冲刺，21:30 前核心功能跑通</td><td>一键全流程跑通（取片 → T 放片 → 转 90° → 再取 → B 放片）</td></tr>
@@ -280,7 +311,7 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
   <div class="note">
     成绩构成：中期 20% + 期末 30% + HTML Log 50%。HtmlLog 需要：Project Profile（名称、成员贡献、POV）、
     Design Log 时间轴（周六上午 / 下午 / 周日早晨，文字 + 失败草图照片）、Tech Stack &amp; Code、Reflections（硬核 Bug 与妥协）。
-    本页第十节即按此结构维护。当前（12-18 深夜）已完成的是所有不依赖现场的部分：固件、5 个 STL、2 张切割图、3D 校核、控制台与视觉页。
+    本页第十节即按此结构维护。当前（12-18 上午）已完成的是所有不依赖现场的部分：固件（已烧录校验）、3 盘 30 件打印包（待朋友打印）、2 张切割图（待切）、3D 扫掠与实体校核、控制台与视觉页。
   </div>
 
   <h2>九、风险与降级</h2>
@@ -360,6 +391,27 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
   </div>
 
   <div class="entry">
+    <div class="date">2026-12-18 上午 · 实体化 + 装盘（一次打印到位）</div>
+    <h3>把“5 个示意 STL”变成“3 盘能直接打的 30 件”</h3>
+    <p>目标很具体：把期末新件和中期旧机械臂 20 件合进一次打印交给朋友，之后不再补打。
+    于是把脚本从“写三角面片”升级为 <code>manifold3d</code> 实体建模，并把每一处“看起来对”的地方都用体积/连通/坐标断言复核了一遍。</p>
+    <ul>
+      <li><b>抓到的隐蔽坏件 ①</b>：整座晶圆座做出来连通数 = 2——左右两半只在底板槽处相接，并不是一个可打印实体。改为拆成
+        <code>wafer_station_half_L / _R</code> 两个单连通半件（各 8518 mm³），每工位 L+R 对拼、2 槽 M3 锁底板，顺带把拼缝从受力最大的脚耳处移开。</li>
+      <li><b>抓到的隐蔽坏件 ②</b>：垫高座顶板最初做成圆环，连通数 = 5——4 条角腿和圆环完全脱开。改回 56×56 方框 − 38×38 中心孔，连通数 = 1（16022 mm³）。</li>
+      <li><b>抓到的隐蔽坏件 ③</b>：叉爪镜像侧少了半套斜撑和叉轨（体积只有 10191 mm³，俯视图一眼看出只有单侧）。根因是 <code>manifold3d</code> 的
+        <code>CrossSection</code> 要求逆时针多边形，镜像后的顺时针多边形被当成空集。按有向面积自动反转后，体积 14343 mm³ 与二维并集理论值 14343 mm³ 一分不差。</li>
+      <li><b>定位环按实测重做</b>：旧臂底座不是圆形——0–3 mm 是带两对“水滴耳”的轮廓（半径 30.9–40.0）。从旧底座 STL 切片取 120 档轮廓、外扩 0.45 mm 做内腔，
+        98728 个切片点全部在腔内、最小间隙 0.435 mm；打印件若做圆孔一定套不进去。</li>
+      <li><b>摩擦轮</b>：中心直接留 Ø4.5 导孔（打印后扩 Ø5.0），避免朋友那边钻偏；鼓 Ø20 + 硅胶管有效 Ø25。</li>
+      <li><b>装盘</b>：<code>build_print_plates.py</code> 读旧 <code>all20_A1mini.3mf</code> 的 20 件（摆位/朝向不动）+ 新 6 个 STL 共 10 件，
+        MaxRects 装成 3 盘 180×180：盘 1 = 座半件 6 件（倒扣，唯一需树状支撑），盘 2 = 14 件（定位环 + 摩擦轮 + 旧臂小件），盘 3 = 10 件（叉爪 + 垫高座 + 旧臂大件）。
+        逐盘断言件在 [5,170] 内、底面 z=0、包围盒不重叠、名称唯一，并同时导出 3MF（独立对象）+ STL + 俯视 PNG + manifest。</li>
+    </ul>
+    <div class="ph">照片位：三盘俯视预览 plate1/2/3.png 与 3MF 首层截图（打印后补）</div>
+  </div>
+
+  <div class="entry">
     <div class="date">待更新 · 12-19 → 12-20 现场</div>
     <h3>打印、切割、装配、示教、实测</h3>
     <p class="dim">待补：打印参数与耗时、激光切割实测（校准条切口）、底板装配、肩角/底座角示教值、片位模块读数、
@@ -367,7 +419,7 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
   </div>
 
   <footer>
-    <div>© 2026 Azathothex · 期末项目 · Last update: 2026-12-18</div>
+    <div>© 2026 Azathothex · 期末项目 · Last update: 2026-12-18（3 盘打印包装盘完成）</div>
     <div><a href="index.html">返回首页</a> · <a href="midterm.html">中期日志</a> · <a href="vision.html">视觉检测页</a></div>
   </footer>
 
