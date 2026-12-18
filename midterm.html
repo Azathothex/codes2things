@@ -36,7 +36,7 @@
 
   <h2>一、任务与验收：课程硬性要求逐条对照</h2>
   <table>
-    <tr><th>课程要求</th><th>我的实现</th><th>状态</th></tr>
+    <tr><th>课程要求</th><th>我的实现</th><th style="width:52px">状态</th></tr>
     <tr><td>必须使用 ESP32-S2 / S3 等 ESP 系列开发板</td><td>LOLIN ESP32-S2 Mini（WiFi AP + WebServer + LEDC 硬件 PWM 出 50Hz 舵机波）</td><td><span class="ok">✓</span></td></tr>
     <tr><td>必须使用舵机 / 步进 / 直流减速等执行器之一</td><td>9g 模拟舵机 ×3：底座旋转（GPIO1）、肩俯仰（GPIO2）、夹爪开合（GPIO4）；GPIO3 留给肘/第四轴</td><td><span class="ok">✓</span></td></tr>
     <tr><td>必须包含结构设计，用 3D 打印或激光切割制作</td><td>开源模型 SG90 Robot Arm，20 件结构全部自己切片、校园打印机 PLA 打印（含失败重打记录）</td><td><span class="ok">✓</span></td></tr>
@@ -119,7 +119,7 @@ ESP32-S2 Mini ── WebServer + 4 路 LEDC(PWM, 50Hz, 14bit)
     <text x="285" y="134" text-anchor="middle" fill="#e8eef7" font-size="13" font-weight="700">ESP32-S2 Mini</text>
     <text x="285" y="152" text-anchor="middle" fill="#9fb3c8" font-size="10.5">WiFi AP：ArmBot / 12345678</text>
     <text x="285" y="168" text-anchor="middle" fill="#9fb3c8" font-size="10.5">http://192.168.4.1</text>
-    <text x="285" y="188" text-anchor="middle" fill="#7f93aa" font-size="10">LEDC 50Hz PWM · 60°/s 限速 · 1° 死区</text>
+    <text x="285" y="188" text-anchor="middle" fill="#7f93aa" font-size="10">50Hz LEDC · 60°/s 限速 · 1° 死区</text>
     <text x="285" y="204" text-anchor="middle" fill="#7f93aa" font-size="10">USB-C 烧录：只插 USB，不接 12V</text>
 
     <!-- 信号线 -->
