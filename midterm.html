@@ -13,6 +13,7 @@
     <div class="brand"><a href="index.html">Azathothex</a> <span>/ 中期项目</span></div>
     <div class="links">
       <a href="index.html">首页</a>
+      <a href="assembly.html">3D 装配演示</a>
       <a href="final.html">期末项目</a>
     </div>
   </nav>
@@ -105,6 +106,36 @@ ESP32-S2 Mini（固件 arm_lcd.ino，串口 115200）
     <tr><td>供电</td><td>3.3V 时字符完全不显示（VLCD 不足）；5V 正常</td></tr>
   </table>
 
+  <h3>3.3 背光三色图例：屏幕颜色 = 当前工作模式</h3>
+  <p>RGB 背光（PCA9633）不是装饰，而是<b>状态指示灯</b>：固件按当前模式把背光设成固定颜色，一眼就能看出板子在跑哪种逻辑。</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0">
+    <div class="card" style="border-left:4px solid #4c8dff">
+      <b style="color:#4c8dff">● 蓝 · AUTO（自动演示）</b>
+      <div class="v" style="font-size:14px;line-height:1.7">没接手柄时的默认模式（<b>当前状态</b>）。上电即进入：双舵机按正弦轨迹左右扫动，LCD 第一行显示 <code>AUTO DEMO</code>，第二行 <code>S1 xx S2 xx</code> 实时刷新。</div>
+    </div>
+    <div class="card" style="border-left:4px solid #3ddc7a">
+      <b style="color:#3ddc7a">● 绿 · JOY（手柄模式）</b>
+      <div class="v" style="font-size:14px;line-height:1.7">手柄板 <b>PCF8591（I2C 0x48）</b> 接入后自动进入：摇杆 X/Y 直接控制两只舵机，LCD 第一行显示 <code>X### Y###</code> 摇杆原始值。</div>
+    </div>
+    <div class="card" style="border-left:4px solid #2fe0e0">
+      <b style="color:#2fe0e0">● 青 · ADC（摇杆直连）</b>
+      <div class="v" style="font-size:14px;line-height:1.7">把摇杆电位器直接接到 <b>GPIO1 / GPIO2</b>，固件里 <code>USE_ADC_JOY</code> 改为 1 后进入：用 ESP32 自带 ADC 读摇杆，不经过手柄板。</div>
+    </div>
+  </div>
+  <div class="note">
+    串口 115200 也会同步输出：<code>mode=0</code>（AUTO）/ <code>mode=1</code>（JOY）/ <code>mode=2</code>（ADC），
+    以及每 2 秒一行 <code>[LCD] addr3E=1 addr62=1 lastErr=0 pcf=…</code> 用于确认 I2C 在线。
+  </div>
+
+  <h3>3.4 3D 傻瓜装配演示（可旋转、自动播放）</h3>
+  <p>
+    打开 <a href="assembly.html"><b>assembly.html · 3D 装配演示</b></a>（单文件离线可用，手机也能开）：
+    9 个零件带编号标注，<b>7 步自动播放</b>——每步把零件从爆炸位“飞”到装配位，配一句大白话说明和一条“关键”提醒；
+    可拖动旋转、滚轮缩放，也可点“上一步 / 下一步”手动看。
+  </p>
+  <img src="assets/assembly_preview.png" alt="3D 装配演示第 5 步：LCD 装到舵机2 上" style="width:100%;max-width:760px;display:block;border-radius:14px;border:1px solid #22303f">
+  <p class="meta">图：3D 装配演示第 5 步截图（LCD 装到舵机 2 的舵盘上）。模型底座与 horn-base 直接用实际打印的 STL 几何，舵机 / LCD / 主控为按真实尺寸建模的示意图。</p>
+
   <div class="warnbox">
     <b>供电三条铁律</b>：① 舵机电流不走开发板——红线直接上 5V 汇流排，S2 的 VBUS 也从同一路取电；任何时候不把 12V 接到 5V 口。
     ② 烧录只插 USB（拔掉外部 5V），运行时拔掉 USB 用锂电，避免两路 5V 互相倒灌。
@@ -125,14 +156,15 @@ ESP32-S2 Mini（固件 arm_lcd.ino，串口 115200）
     <tr><td>期末扩展（未装）</td><td>DRV8825、42 步进、槽型光耦、亚克力晶圆</td><td>—</td><td>见期末页</td></tr>
   </table>
 
-  <h2>五、装配步骤（先定中位，再固定）</h2>
+  <h2>五、装配步骤（跟着 <a href="assembly.html">3D 装配演示</a> 的 7 步装）</h2>
   <ol>
-    <li><b>先定中位</b>：只接舵机（橙→GPIO3 / 红→5V / 棕→GND），上电让舵机停在 90°（AUTO 模式下取一个经过 90° 的时刻），<b>断电</b>后再压舵盘。</li>
-    <li><b>底座</b>：舵机压进 <code>robot-base</code> 凹槽，输出轴穿出；<code>horn-base</code> 压到舵盘上，手转确认无旷动。</li>
-    <li><b>第二舵机</b>：固定在 <code>horn-base</code> 上（信号 GPIO39），作为第二自由度。</li>
-    <li><b>LCD 固定</b>：屏幕装在 <code>horn-base</code> 上，随舵机转动；SDA→GPIO8、SCL→GPIO9、VCC→5V、GND→共地。</li>
-    <li><b>接线复查</b>：两根舵机红线并到 5V 汇流排，棕线并到 GND 汇流排，S2 GND 与汇流排共地；蜂鸣档确认全通。</li>
-    <li><b>上电验证</b>：拔 USB、接锂电（经船型开关）→ 双舵机扫动、LCD 显示 <code>AUTO DEMO</code> / <code>S1 xx S2 xx</code>、背光蓝色常亮。</li>
+    <li><b>认零件</b>：①底座 robot-base ②舵机1（GPIO3）③白色舵盘 ④horn-base 转台 ⑤舵机2（GPIO39）⑥LCD 屏 ⑦ESP32-S2 Mini ⑧5V/3A 降压模块 ⑨12V 3S 锂电池。</li>
+    <li><b>舵机1 塞进底座</b>：把底座翻过来（开口朝上），舵机1 放进内腔，输出轴对准顶板中间的水滴孔穿出，三根线从缺口引出；再把底座翻正平放。</li>
+    <li><b>白色舵盘 + horn-base</b>：舵盘压到舵机1 输出轴上（对准齿、压到底），horn-base 中心孔对准轴放上去，从中心孔拧一颗小螺丝锁死；手转不晃。</li>
+    <li><b>舵机2 立在 horn-base 上</b>：轴朝上，用 M2 螺丝把两边耳朵拧在 horn-base 上（或热熔胶/双面胶固定），信号线接 GPIO39。</li>
+    <li><b>LCD 装到舵机2 的舵盘上</b>：舵盘压到轴上拧紧，用双面胶/热熔胶把 LCD 背面粘在舵盘上，屏幕竖起来朝前。</li>
+    <li><b>接线</b>：舵机1 橙→GPIO3、舵机2 橙→GPIO39；LCD SDA→GPIO8、SCL→GPIO9、VCC→5V、GND→GND；两舵机红线→5V、棕线→GND；S2 GND 与 5V 电源共地。</li>
+    <li><b>上电验证</b>：拔 USB、接锂电（经船型开关）→ 双舵机扫动、LCD 显示 <code>AUTO DEMO</code> / <code>S1 xx S2 xx</code>、背光蓝色常亮（蓝 = AUTO，绿 = JOY，青 = ADC）。</li>
   </ol>
   <div class="warnbox">
     模拟舵机静止时轻微「嗡嗡」是死区特性，持续大响 + 发烫 = 堵转/扫齿，立即断电换舵机。
