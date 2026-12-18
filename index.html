@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Azathothex · HtmlLog | 从代码到实物</title>
-<meta name="description" content="西南交通大学 2026 秋「从代码到实物」个人开发日志：ESP32 机械臂中期项目 → 半导体晶圆传输机械臂期末项目">
+<meta name="description" content="西南交通大学 2026 秋「从代码到实物」个人开发日志：ESP32 双舵机 + LCD 显示云台中期项目 → 半导体晶圆传输机械臂期末项目">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,7 +25,7 @@
     <h1>从代码到实物：<br>一台会“搬晶圆”的机械臂</h1>
     <div class="sub">西南交通大学 · 2026 秋 · 半导体 DIY 课程设计 · 个人 HTML Log</div>
     <p class="lead">
-      这是我本学期两段连续的制作记录：中期用 ESP32 和 3D 打印做一台舵机机械臂，
+      这是我本学期两段连续的制作记录：中期用 ESP32、双舵机、I2C 液晶屏和 3D 打印做一台显示云台，
       期末把它升级成半导体设备原型——晶圆传输机械臂，并加入 AI 视觉检测。
       页面里保留了完整的设计迭代、失败尝试和踩坑记录。
     </p>
@@ -34,24 +34,25 @@
   <div class="grid">
     <div class="card"><b>姓名 / 学号</b><div class="v">Azathothex</div></div>
     <div class="card"><b>课程</b><div class="v">从代码到实物（B2712 半导体）</div></div>
-    <div class="card"><b>中期项目</b><div class="v">ESP32 三轴舵机机械臂</div></div>
+    <div class="card"><b>中期项目</b><div class="v">ESP32 双舵机 + LCD 显示云台</div></div>
     <div class="card"><b>期末项目</b><div class="v">晶圆传输机械臂 + AI 检测</div></div>
   </div>
 
-  <h2 id="midterm">中期项目 · ESP32 桌面机械臂</h2>
+  <h2 id="midterm">中期项目 · ESP32 双舵机 + LCD 显示云台</h2>
   <p>
-    用一块 ESP32-S2 Mini、3 只 9g 舵机、12V 锂电池和 3D 打印结构，
-    做一台能通过手机网页控制的桌面机械臂，完成“夹起—移动—放下”。
+    用一块 ESP32-S2 Mini、2 只 9g 舵机、一块 Grove 16×2 RGB 液晶屏、12V 锂电池和 3D 打印底座，
+    做一台双舵机带动屏幕的显示云台：上电自动扫动，LCD 实时显示角度，RGB 背光按模式变色。
   </p>
 
   <table>
     <tr><th>维度</th><th>内容</th></tr>
-    <tr><td>主控</td><td>ESP32-S2 Mini（WiFi AP + Web 服务器）</td></tr>
-    <tr><td>执行器</td><td>3 × 9g 舵机：底座旋转、肩关节、夹爪</td></tr>
-    <tr><td>结构</td><td>20 件 3D 打印件（PLA），源自开源模型 SG90 Robot Arm</td></tr>
-    <tr><td>供电</td><td>12V 3S 锂电池 → 固定 5V 降压 → 舵机与主控</td></tr>
-    <tr><td>交互</td><td>手机连 <code>ArmBot</code>，浏览器打开 192.168.4.1 控制</td></tr>
-    <tr><td>状态</td><td><span class="ok">统一固件已烧录（COM7 校验通过）</span>，12-18 装配与 10 次夹取验收进行中</td></tr>
+    <tr><td>主控</td><td>ESP32-S2 Mini（ESP32-S2FNR2）</td></tr>
+    <tr><td>执行器</td><td>2 × 9g 舵机：GPIO3 / GPIO39（LEDC 50Hz）</td></tr>
+    <tr><td>屏幕</td><td>Grove LCD RGB Backlight v4.0：I2C 0x3E + 背光 0x62，挂 GPIO8/9</td></tr>
+    <tr><td>结构</td><td>PLA 3D 打印底座 <code>robot-base</code> + <code>horn-base</code></td></tr>
+    <tr><td>供电</td><td>12V 3S 锂电池 → 固定 5V/3A 降压 → 双舵机 + 主控 + LCD（共地）</td></tr>
+    <tr><td>交互</td><td>上电 AUTO 自动演示；接手柄板 PCF8591（0x48）后摇杆控制</td></tr>
+    <tr><td>状态</td><td><span class="ok">固件已烧录（COM7 校验通过）</span>：双舵机扫动、LCD 显示 <code>AUTO DEMO</code> / <code>S1 xx S2 xx</code></td></tr>
   </table>
 
   <p><a href="midterm.html">→ 查看中期完整开发日志（方案对比、打印翻车、接线排查、固件迭代）</a></p>
@@ -86,7 +87,7 @@
 
   <footer>
     <div>© 2026 Azathothex · 从代码到实物 HtmlLog</div>
-    <div>Last update: 2026-12-17</div>
+    <div>Last update: 2026-12-19</div>
   </footer>
 
 </div>
