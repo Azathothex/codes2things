@@ -80,11 +80,11 @@
   <img src="assets/assembly_iso.png" alt="整机等轴测预览：底板 + 三座琴键式晶圆座 + 三片晶圆 + T 位步进驱动塔 + A 位插着叉爪" style="width:100%;max-width:760px;display:block;border-radius:14px;border:1px solid #22303f">
   <p class="meta">图 0：脚本直接渲染的整机等轴测预览（<code>assembly_iso.png</code>）：蓝=晶圆座（A/T/B）、青=叉爪（正插在 A 位 LOW 姿态）、橙=步进桥式垫高座（倒挂电机，轴穿顶板）、白=摩擦轮、红=臂座定位环、深灰=600×300 底板。</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
-    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate1_stations.png" alt="打印盘 1：晶圆座半件 L/R 共 6 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 1：晶圆座半件 L/R ×3 对（6 件，唯一需树状支撑）</figcaption></figure>
-    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate2_ring_wheel_arm_small.png" alt="打印盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件（14 件，无需支撑）</figcaption></figure>
-    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate3_fork_riser_arm_large.png" alt="打印盘 3：叉爪 + 垫高座 + 旧臂大件 8 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 3：叉爪 + 垫高座 + 旧臂大件 8 件（10 件，无需支撑）</figcaption></figure>
+    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate1_stations.png" alt="打印盘 1：晶圆座半件 L/R 共 6 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 1：晶圆座半件 L/R ×3 对（6 件，倒扣，需树状支撑）</figcaption></figure>
+    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate2_ring_wheel_arm_small.png" alt="打印盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件（14 件，关支撑）</figcaption></figure>
+    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate3_fork_riser_arm_large.png" alt="打印盘 3：叉爪 + 垫高座 + 旧臂大件 8 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 3：叉爪 + 垫高座 + 旧臂大件 8 件（10 件，需树状支撑）</figcaption></figure>
   </div>
-  <p class="meta">图 0b：三盘 180×180 打印俯视预览（<code>print_ready_20261218/plate*.png</code>，与 3MF/STL 同一坐标）。30 件 = 旧机械臂整机 20 件（沿用已验证的 <code>all20_A1mini.3mf</code> 摆位与朝向，保证与中期装好的底座/夹爪必定能装在一起）+ 期末新增 10 件。</p>
+  <p class="meta">图 0b：三盘 <b>A1 256×256</b> 打印俯视预览（<code>print_ready_20261218/plate*.png</code>，与 3MF/STL 同一坐标；深灰方块即热床）。30 件 = 旧机械臂整机 20 件（几何取自中期成功打印过的 <code>all20_A1mini.3mf</code>，为打印逐件做了 90° 刚体旋转择优，尺寸/孔位/体积逐顶点不变，保证与中期装好的底座/夹爪必定能装在一起）+ 期末新增 10 件。</p>
 
   <h3>3.1 叉爪（wafer_fork.stl，126×88×10.5 mm，实体 14.3 cm³）</h3>
   <svg viewBox="0 0 540 330" width="100%" role="img" aria-label="晶圆叉爪顶视图" style="background:#0a0f15;border:1px solid #22303f;border-radius:14px;max-width:600px">
@@ -176,10 +176,10 @@
   <table>
     <tr><th>零件（脚本生成）</th><th>关键尺寸</th><th>做法 / 在整机里的作用</th></tr>
     <tr><td><code>wafer_fork.stl</code></td><td>126×88×10.5；握柄 30×12×6；叉轨板厚 3.5；斜撑 x 24–57；挡弧 R50.8–54.8 / 132°–228° / 高 10.5；实体 14343 mm³</td><td>PLA 平放底面打印，无支撑（盘 3）；柄塞进中期夹爪</td></tr>
-    <tr><td><code>wafer_station_half_L.stl</code><br><code>wafer_station_half_R.stl</code><br>各 ×3（每工位 L+R 成对，共 6 件）</td><td>半件 76×46×65（u −6…70，v 半侧）；前立柱 6×8、伸进横梁/侧叉 4.5；脚耳带槽 16×4.2（槽心 u=60, |v|=53.75）；横梁翼 10×36；侧叉 56×6；半件 8182 mm³</td><td>PLA <b>倒扣</b>（平台面朝下）排在盘 1；<b>唯一需树状/自动支撑（仅从热床生长，脚耳下方悬空）</b>。A（134°）/ T（90°）/ B（46°）通用；L+R 对拼后 2 条长槽 M3 锁底板，径向可调 ±8 mm</td></tr>
-    <tr><td><code>stepper_riser.stl</code></td><td>56×56×44（含脚耳 70.5×70.5）；顶板 56×56 方框 − 38×38 中心孔，z 40–44；4 腿 0–42，电机耳 ±15.5，脚耳 ±26；16022 mm³</td><td>桥式垫高座：42 步进倒挂，轴从顶板中心孔穿上去接摩擦轮（盘 3，无支撑）</td></tr>
+    <tr><td><code>wafer_station_half_L.stl</code><br><code>wafer_station_half_R.stl</code><br>各 ×3（每工位 L+R 成对，共 6 件）</td><td>半件 76×46×65（u −6…70，v 半侧）；前立柱 6×8、伸进横梁/侧叉 4.5；脚耳带槽 16×4.2（槽心 u=60, |v|=53.75）；横梁翼 10×36；侧叉 56×6；半件 8182 mm³</td><td>PLA <b>倒扣</b>（平台面朝下）排在盘 1；<b>需树状/自动支撑（仅从热床生长，脚耳下方悬空）</b>。A（134°）/ T（90°）/ B（46°）通用；L+R 对拼后 2 条长槽 M3 锁底板，径向可调 ±8 mm</td></tr>
+    <tr><td><code>stepper_riser.stl</code></td><td>56×56×44（含脚耳 70.5×70.5）；顶板 56×56 方框 − 38×38 中心孔，z 40–44；4 腿 0–42，电机耳 ±15.5，脚耳 ±26；16022 mm³</td><td>桥式垫高座：42 步进倒挂，轴从顶板中心孔穿上去接摩擦轮（盘 3；打印时翻成顶板朝下、四腿朝上，顶端 4 个脚耳小片由树状支撑托住）</td></tr>
     <tr><td><code>rim_wheel.stl</code></td><td>毂 Ø14；鼓 Ø20（z 60.5–69.8）；下挡边 Ø22.4 从 z 54 一路延伸到底面（底面完整 Ø22.4 圆面贴床，无悬空）；上挡边 Ø22.4；中心 <b>Ø4.5 导孔</b>；高 16、Ø22.4，5396 mm³</td><td>鼓外计划套一段硅胶管 → 有效 Ø25（R12.5）；打印后手钻/铰刀把导孔扩到 Ø5.0 热套到步进轴（盘 2，无支撑）</td></tr>
-    <tr><td><code>arm_base_ring.stl</code></td><td>外 Ø92 / H 12；<b>内腔 = 旧臂底座 0–12 mm 实测轮廓 + 0.45 mm 间隙</b>（120 档 3° 轮廓，半径 30.89–39.95，非圆）；4 耳槽 R43；32545 mm³</td><td>红色定位环：套住中期臂底座（水滴耳轮廓），4 颗 M3 锁到底板，保证臂座轴线不动（盘 2，无支撑）</td></tr>
+    <tr><td><code>arm_base_ring.stl</code></td><td>外 Ø92 / H 12；<b>内腔 = 旧臂底座 0–12 mm 实测轮廓 + 0.45 mm 间隙</b>（120 档 3° 轮廓，半径 30.89–39.95，非圆）；4 耳槽 R43；32545 mm³</td><td>红色定位环：套住中期臂底座（水滴耳轮廓），4 颗 M3 锁到底板，保证臂座轴线不动（盘 2）</td></tr>
     <tr><td><code>base_plate_600x300.svg</code></td><td>圆角 R16；环 4 孔 r1.6@R43；三工位各 2 长槽 16×4.4；驱动塔 4 槽 13×4.4</td><td>教学耗材 600×300×3 亚克力（或木板）激光切割；红=切、黑=刻字</td></tr>
     <tr><td><code>wafers_cut_sheet.svg</code></td><td>6 × Ø100 圆 + 50×12 校准条</td><td>同规格 600×300×3 亚克力切“晶圆”；校准条先试切口确认公差</td></tr>
   </table>
@@ -205,22 +205,28 @@
     因此必须“抬起（HIGH）—偏航—落下（LOW）”三步走，这也是三姿态设计的由来。
   </div>
 
-  <h3>3.4 打印装盘：3 盘 180×180，共 30 件，一次交付</h3>
+  <h3>3.4 打印装盘：A1 256×256 三盘，共 30 件，一次交付</h3>
   <p>
-    旧机械臂 20 个 STL（直接取中期已成功打印过的 <code>all20_A1mini.3mf</code> 的 20 件，其中 7 件为装入 3 盘绕 Z 旋转 90°，其余 0°；逐件顶点集与原件刚性一致、无镜像无缩放，保证跟装好的底座/夹爪/臂节必定能装在一起）
-    与期末新增 10 件，由 <code>esp32-arm/mechanical/build_print_plates.py</code> 用 MaxRects 装箱装成 3 盘（A1 mini 180×180 床，边距 5、件距 5），
-    每盘同时输出 <code>.3mf</code>（每件独立命名）、<code>.stl</code>（合并坐标）和 <code>.png</code> 俯视对照，放在 <code>print_ready_20261218/</code>。
+    旧机械臂 20 个 STL 取自中期成功打印过的 <code>all20_A1mini.3mf</code>，与期末新增 10 件一起由
+    <code>esp32-arm/mechanical/build_print_plates.py</code> 装成 3 盘（<b>A1 256×256 床</b>，边距 12、件距 10，整盘包围盒居中；H2 系列大床可直接用）。
+    每盘输出 <code>.3mf</code>（每件独立命名）、<code>.stl</code>（合并坐标）和 <code>.png</code> 俯视对照，放在 <code>print_ready_20261218/</code>。
+  </p>
+  <p>
+    <b>打印朝向择优（只旋转、不改尺寸）</b>：脚本对每件试遍 24 个 90° 刚体旋转，按“向下水平悬空面积最小 → 单层最大悬空最小 → 底面接触最大”自动选向，平手保留原向。
+    结果：旧臂 13 个小件（<code>gripper-right-bottom</code>、<code>-left-top</code>、<code>-base-bottom</code>、<code>-base-top</code>、<code>robot-base</code>、<code>housing-L/R</code>、<code>horn-base</code>、brackets、<code>gear-right</code> 等）改成大平面贴床（原朝向 z 30–40 mm 高处有 200–1700 mm² 的“屋顶”悬空）；
+    <code>stepper_riser</code> 翻成 56×56 顶板贴床、四腿朝上（原先顶板在 z=40 悬空 1694 mm²）；晶圆座半件倒扣（平台面贴床，只脚耳悬空）；摩擦轮底面已是完整圆环贴床。
+    改向前后逐件做 kd-tree 顶点集匹配：全部为 90° 刚体旋转，<b>无镜像、无缩放</b>，尺寸/孔位/体积完全不变。
   </p>
   <table>
     <tr><th>盘</th><th>文件（print_ready_20261218/）</th><th>件数 / 最高</th><th>内容</th><th>支撑</th></tr>
-    <tr><td>1</td><td><code>plate1_stations</code></td><td>6 件 / 65.0 mm</td><td>晶圆座半件 L×3 + R×3（同盘成对，倒扣排法：y′=−y、z′=65−z，平台面朝下）</td><td><b>要开树状/自动支撑</b>（仅从热床生长；只托脚耳下方悬空）</td></tr>
-    <tr><td>2</td><td><code>plate2_ring_wheel_arm_small</code></td><td>14 件 / 30.0 mm</td><td><code>arm_base_ring</code> + <code>rim_wheel</code>（z 降 54 → 0–16）+ 旧臂小件 12 件（夹爪壳/齿轮/连杆/支架/右支架）</td><td>不需要</td></tr>
-    <tr><td>3</td><td><code>plate3_fork_riser_arm_large</code></td><td>10 件 / 72.2 mm</td><td><code>wafer_fork</code> + <code>stepper_riser</code> + 旧臂大件 8 件（<code>sg90-robot-base</code>、夹爪底件、罩壳、horn-base、bracket-left 等）</td><td>不需要</td></tr>
+    <tr><td>1</td><td><code>plate1_stations</code></td><td>6 件 / 65.0 mm</td><td>晶圆座半件 L×3 + R×3（同盘成对，倒扣：y′=−y、z′=65−z，平台面朝下，2 列×3 行居中）</td><td><b>树状/自动支撑</b>（仅从热床生长；只托脚耳下方悬空）</td></tr>
+    <tr><td>2</td><td><code>plate2_ring_wheel_arm_small</code></td><td>14 件 / 16.0 mm</td><td><code>arm_base_ring</code> + <code>rim_wheel</code>（z 降 54 → 0–16）+ 旧臂小件 12 件（已换平放朝向）</td><td>不需要</td></tr>
+    <tr><td>3</td><td><code>plate3_fork_riser_arm_large</code></td><td>10 件 / 44.0 mm</td><td><code>wafer_fork</code> + <code>stepper_riser</code>（顶板朝下、腿朝上）+ 旧臂大件 8 件（<code>sg90-robot-base</code> 侧躺、夹爪底件、罩壳、horn-base、bracket-left 等）</td><td><b>树状/自动支撑</b>（仅从热床；托垫高座顶端 4 个耳片 + 两个罩壳小台阶）</td></tr>
   </table>
-  <p class="meta">脚本逐盘断言：每件 bbox 在 [5, 170] 内且 z min=0（底面贴床）、两两平面包围盒不重叠、名称唯一；3MF 与 STL 的三角数逐盘一致。三盘实体体积 49.1 / 56.8 / 87.5 cm³（合计约 193 cm³，PLA 约 90–130 g）。</p>
+  <p class="meta">脚本逐盘断言：每件 bbox 在 [12, 244] 内且 z min=0（底面贴床）、两两包围盒不重叠且最小间距 ≥10 mm、名称唯一；每件逐 0.2 mm 层检查有面覆盖（<b>无空层</b>）、水密、单连通（旧件多壳件与原设计一致）；3MF 与 STL 三角数逐盘一致（582 / 49166 / 29434）。三盘实体体积 49.1 / 56.8 / 87.5 cm³（合计约 193 cm³，PLA 约 90–130 g 含支撑）。</p>
   <div class="note">
     给朋友打印的规则：<b>PLA、0.2 mm 层高、3 墙、15–20% 填充</b>；优先打开 <code>.3mf</code>（不认再用同名 <code>.stl</code>）；
-    <b>不要自动重排、不要缩放</b>；只有盘 1 开一次树状支撑（仅从热床生长），盘 2/盘 3 全关支撑。更详细的逐盘清单见 <code>print_ready_20261218/给朋友的打印说明.md</code>。
+    <b>不要自动重排、不要缩放</b>；盘 1 与盘 3 开一次树状支撑（仅从热床生长），盘 2 关支撑。更详细的逐盘清单见 <code>print_ready_20261218/给朋友的打印说明.md</code>。
   </div>
 
   <h2>四、自动传输流程（三姿态状态机）</h2>
@@ -254,7 +260,7 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
     <tr><td>片位检测</td><td>场地：<b>光电 ENDSTOP 模块</b> ×2</td><td>原方案 EE-SX670-WR 槽型光耦不必买（清单已注明）</td></tr>
     <tr><td>“晶圆”</td><td>场地：<b>亚克力 600×300×3</b>；另供亚克力圆片</td><td>用 <code>wafers_cut_sheet.svg</code> 激光切 6 片 Ø100×3</td></tr>
     <tr><td>底板</td><td>同上 600×300×3 亚克力（或木板）</td><td><code>base_plate_600x300.svg</code> 激光切割</td></tr>
-    <tr><td>打印件</td><td>自带 PLA（Bambu A1 mini）；已装成 <code>print_ready_20261218/</code> 3 盘 30 件</td><td>叉爪 ×1、晶圆座半件 L/R ×3 对（6 件）、步进垫高座 ×1、摩擦轮 ×1、臂座定位环 ×1（期末新 10 件）+ 旧机械臂 20 件</td></tr>
+    <tr><td>打印件</td><td>自带 PLA（朋友打印，A1 256×256 摆盘，H2 系列大床可直接用）；已装成 <code>print_ready_20261218/</code> 3 盘 30 件</td><td>叉爪 ×1、晶圆座半件 L/R ×3 对（6 件）、步进垫高座 ×1、摩擦轮 ×1、臂座定位环 ×1（期末新 10 件）+ 旧机械臂 20 件</td></tr>
     <tr><td>其他可用</td><td>场地：船型开关、降压模块、MGN9C、GT2 传动件、磁铁、微型真空泵+吸盘</td><td>船型开关 + 降压模块用于 12V→5V 供电；真空泵/吸盘留作后续扩展</td></tr>
     <tr><td>防划防滑</td><td>自粘硅胶垫 / 硅胶管</td><td>叉轨上表面贴薄硅胶条；摩擦轮鼓外套硅胶管增摩</td></tr>
     <tr><td>供电</td><td>自带 12V 3S 2200mAh 锂电 + 5V/3A 固定降压</td><td>上电前先测 5.0–5.2V；烧录时只插 USB</td></tr>
@@ -407,10 +413,29 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
         98728 个切片点全部在腔内、最小间隙 0.435 mm；打印件若做圆孔一定套不进去。</li>
       <li><b>摩擦轮</b>：中心直接留 Ø4.5 导孔（打印后扩 Ø5.0），避免朋友那边钻偏；鼓 Ø20 + 硅胶管有效 Ø25。<b>第三次失败</b>：初版只有细轮毂 Ø14 贴床，z=6.5 处外扩 Ø22.4 挡边形成悬空孤岛，Bambu 切片报红色"空层无法打印"。把下挡边从 z 54 一路延伸到底面、底面改成完整 Ø22.4 圆面后消除；代价是体积 3836→5396 mm³（多几克 PLA），换来盘 2 全程无支撑。</li>
       <li><b>装盘</b>：<code>build_print_plates.py</code> 读旧 <code>all20_A1mini.3mf</code> 的 20 件（重新摆位，7 件绕 Z 旋转 90° 以装箱，几何完全不变）+ 新 6 个 STL 共 10 件，
-        MaxRects 装成 3 盘 180×180：盘 1 = 座半件 6 件（倒扣，唯一需树状支撑），盘 2 = 14 件（定位环 + 摩擦轮 + 旧臂小件），盘 3 = 10 件（叉爪 + 垫高座 + 旧臂大件）。
+        MaxRects 装成 3 盘：盘 1 = 座半件 6 件（倒扣，需树状支撑），盘 2 = 14 件（定位环 + 摩擦轮 + 旧臂小件），盘 3 = 10 件（叉爪 + 垫高座 + 旧臂大件）。
         逐盘断言件在 [5,170] 内、底面 z=0、包围盒不重叠、名称唯一，并同时导出 3MF（独立对象）+ STL + 俯视 PNG + manifest。</li>
     </ul>
     <div class="ph">照片位：三盘俯视预览 plate1/2/3.png 与 3MF 首层截图（打印后补）</div>
+  </div>
+
+  <div class="entry">
+    <div class="date">2026-12-18 中午 · 切片报错排查 + 改 A1 256×256 重排（朝向择优）</div>
+    <h3>把 Bambu 切片器的红色“空层”和“浮空区域”逐个消掉</h3>
+    <p>同学在 Bambu Studio（A1 mini profile）里切片，截了三类提示：红色“模型出现空层无法打印 → rim_wheel”、橙色“在 5.4 和 6.4 之间出现空层 → sg90-gripper-right-bottom”、
+    以及“似乎对象 … 有浮空区域 / 悬空悬臂”。逐条查证：</p>
+    <ul>
+      <li><b>截图对照发现前两条来自旧文件</b>：截图层数是 151 层 / 30.0 mm，而修正后的盘 2 最高只有 16.0 mm（旧包才是 30.0 mm）——切片器工程里还是旧版几何缓存；重新导入新文件即可。
+        同时确认“空层”= 某个高度区间完全无几何、上方整体悬空；当前 30 件逐 0.2 mm 层检查全部有面覆盖，且都水密单连通，没有空层。</li>
+      <li><b>但“浮空区域”确实普遍存在</b>：旧臂原朝向中很多件是立着/倒吊打的（<code>robot-base</code> 悬空 3305 mm²、<code>gripper-base-bottom</code> 1039 mm²、<code>gripper-right-bottom</code> 221 mm²、“屋顶”离床只有 0–60 mm 接触面）。以前能打是开了支撑或运气，这次不能再赌。</li>
+      <li><b>朝向择优</b>：脚本对每件枚举 24 个 90° 刚体旋转，按“向下悬空总面积极小 → 单层最大悬空极小 → 底面接触极大”自动选向（平手保留原向）。结果 13 个旧件 + 步进垫高座被翻成“大平面贴床”：
+        例如 <code>robot-base</code> 接触 11→2451 mm²、<code>gripper-base-bottom</code> 222→1219、<code>gripper-right-bottom</code> 60→249 且单层悬空 221→0；垫高座顶板朝下贴床（顶板接触 1907 mm²），只剩顶端 4 个脚耳小片懸空；
+        晶圆座半件仍倒扣（平台面贴床，只脚耳悬空）；摩擦轮底面完整圆环贴床。改向前后顶点集 kd-tree 比对全部为刚体旋转，<b>无镜像无缩放</b>，尺寸/孔位/体积一个参数没动。</li>
+      <li><b>改 A1 256×256 重排</b>：朋友实际用 H2 系列（床更大），改成 A1 256 床输出（H2 直接可用）。边距 12、件距 10、整盘居中，三盘件数不变（6 / 14 / 10），最高件 65 / 16 / 44 mm。
+        逐盘断言 bbox 在 [12,244]、z=0、间距 ≥10 mm、不重叠；3MF/STL/manifest 三角数一致。</li>
+      <li><b>最终支撑结论</b>：盘 1（晶圆座脚耳）与盘 3（垫高座 4 个耳片 + 两个舵机罩壳小台阶）开树状支撑（仅从热床生长）；盘 2 关支撑（仅剩摩擦轮上挡边 1.2 mm 小台阶，属正常小悬挑）。</li>
+    </ul>
+    <div class="ph">照片位：Bambu 三张报错截图 + 修正后三盘俯视（plate1/2/3.png）</div>
   </div>
 
   <div class="entry">
