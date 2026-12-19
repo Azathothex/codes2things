@@ -14,6 +14,7 @@
     <div class="links">
       <a href="index.html">首页</a>
       <a href="midterm.html">中期日志</a>
+      <a href="upgrade.html">3D 升级装配</a>
       <a href="vision.html">视觉检测页</a>
     </div>
   </nav>
@@ -34,6 +35,11 @@
     <div class="card"><b>课程落点</b><div class="v">晶圆传输、洁净度、对准、封装前检测</div></div>
     <div class="card"><b>复用中期</b><div class="v">底座偏航、肩关节、夹爪、网页控制、12V 锂电供电框架；叉爪手柄塞进夹爪即切换</div></div>
     <div class="card"><b>当前进度（12-18 上午）</b><div class="v"><span class="ok">固件已烧录到 S2 Mini（COM7 校验通过，含 turnPct）</span>、<span class="ok">3 盘打印包（30 件 = 旧机械臂 20 + 期末新 10，已校核）</span>、<span class="ok">2 张切割图</span>、<span class="ok">3D 扫掠校核全 PASS</span>、<span class="ok">视觉页</span>；待打印 / 切割 / 装配 / 实测</div></div>
+  </div>
+
+  <div class="cta">
+    <div><b>不会装？跟着 3D 动画一步步拼（完全新手向）</b><span>期末升级 · 12 步：认件 → 底板 5 个刻字位 → 定位环 → 晶圆座 → 晶圆 → 驱动塔 → 叉爪 → 超声波 → LCD → 共地 / 烧录 / 上电 → 自动演示 → 5 条验收</span></div>
+    <a class="go" href="upgrade.html">▶ 打开 3D 升级装配动画</a>
   </div>
 
   <h2>一、为什么它是“半导体设备”</h2>
@@ -510,6 +516,35 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
   </div>
 
   <div class="entry">
+    <div class="date">2026-12-19 · 装配说明 3D 化</div>
+    <h3>把「怎么把中期臂升级成晶圆传输设备」做成 12 步 3D 傻瓜动画</h3>
+    <p>打印件和切割底板到手后，最怕的是「零件都认识，但不知道先装哪个、朝哪边」。于是做了
+    <a href="upgrade.html">upgrade.html</a>：把中期那台四轴臂原样摆在桌面上，期末新增的 8 样零件按真实尺寸建模，
+    从认件到上电演示拆成 <b>12 步</b>——每步都有零件飞到位、3D 标签指着装哪儿，右侧配一句“关键”提醒。</p>
+    <ul>
+      <li><b>12 步顺序</b>：① 认件（8 样编号）→ ② 认底板 5 个刻字位（O / A / T / B / M）→ ③ 定位环套底座、落 O 位 →
+      ④ 3 个晶圆座（左半 + 右半对拼，14 mm 缺口朝外）→ ⑤ 晶圆上 A、T 座，B 留空 →
+      ⑥ 驱动塔（垫高座四腿落地 → 步进倒挂 → 摩擦轮）→ ⑦ 叉爪手柄插进夹爪 → ⑧ 超声波 4 根线 →
+      ⑨ LCD Grove 4P → ⑩ 共地 → 只插 USB 烧录 → 接锂电上电自检 → ⑪ 自动演示 8 步（约 9 秒循环）→ ⑫ 5 条验收。</li>
+      <li><b>最容易装反的点逐个标出</b>：定位环内孔是照底座实测的水滴形不是圆；垫高座四腿朝下、顶板在上；
+      晶圆座带缺口一侧朝外；步进电机机身藏进座里、轴朝上穿过中心孔；摩擦轮中心孔先扩到 Ø5.0、外套硅胶管到 ≈Ø25；VCC 一律 5V。</li>
+      <li><b>第 11 步是演示回放</b>：用和固件一致的时间线循环播放 HOME → MOVE → GRIP → LIFT → ROTATE → PLACE → RELEASE → INSPECT，
+      LCD 同步显示 <code>DEMO n/8</code>、背光变橙；并注明实机目前跑的是不装叉爪的 8 步空载演示（叉爪 / 晶圆座是扩展件）。</li>
+      <li>纯前端单文件 three.js、零外部资源，可离线双击打开；键盘 ← → 翻步、空格暂停、拖动转视角、滚轮缩放。</li>
+    </ul>
+    <div class="shots">
+      <figure>
+        <img src="assets/upgrade_step0.jpg" alt="第 1 步认件：中期四轴臂与期末新增 8 样零件">
+        <figcaption>第 1 步 · 认件：桌上的中期四轴臂 + 托盘里期末新增的 8 样零件（带编号标签）。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/upgrade_step10.jpg" alt="第 11 步自动演示：叉爪托起晶圆、底座转向 B 座">
+        <figcaption>第 11 步 · 自动演示回放：叉爪托起晶圆抬起 9 mm，底座转 44° 送往 B 座检测。</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="entry">
     <div class="date">12-17 现场 · 实拍记录</div>
     <h3>制作现场：搭建、接线、联调</h3>
     <p class="dim">打印、切割、装配、示教、实测过程中的现场照片；文字数据待 12-19 → 12-20 现场补全。</p>
@@ -534,8 +569,8 @@ A→B 直传：同样的取放动作，不经过转盘 T，用来看单次取放
   </div>
 
   <footer>
-    <div>© 2026 Azathothex · 期末项目 · Last update: 2026-12-19（自主演示 + 超声波修好 + 夹爪防堵转）</div>
-    <div><a href="index.html">返回首页</a> · <a href="midterm.html">中期日志</a> · <a href="vision.html">视觉检测页</a></div>
+    <div>© 2026 Azathothex · 期末项目 · Last update: 2026-12-19（自主演示 + 超声波修好 + 夹爪防堵转 + 12 步 3D 升级装配动画）</div>
+    <div><a href="index.html">返回首页</a> · <a href="midterm.html">中期日志</a> · <a href="upgrade.html">3D 升级装配动画</a> · <a href="vision.html">视觉检测页</a></div>
   </footer>
 
 </div>
