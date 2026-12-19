@@ -19,6 +19,16 @@
     </div>
   </nav>
 
+  <div class="cta" style="border-color:#ffb020;background:rgba(255,176,32,.10)">
+    <div><b>⚠ 2026-12-19 复查修正（打印/切割前必读；下方正文旧数字以本框为准）</b><span>
+      实测反馈 3 个问题已全部修掉并重新复查：① <b>M2 螺丝漏 / 放不进</b> → 脚耳槽、底板工位槽、垫高座锁底板槽统一 <b>16×2.6</b>（旧 4.2 / 4.4 是 M3 槽；现在 M2 圆头 Ø3.8 压得住、M2 螺母 4.0 卡得住、M3 杆穿不过），NEMA 顶板 4 窗保持 3.2 宽配 M3。
+      ② <b>定位环缺 4 孔</b> → <code>arm_base_ring</code> 补上 <b>4×Ø3.2 通孔</b>（R43，与底板 4 孔同心）。
+      ③ <b>晶圆座立不稳</b> → 每片半件新增脚内伸（u 8–48）+ 脚横撑（u 40–50），支撑凸包 u 8–70 × v ±(37–60)，重心余量：单半件 9.44 mm、整座带晶圆 10.72 mm、整座无片 30.84 mm；半件改<b>正放</b>打印（脚贴床，顶部横梁/侧叉下方开树状支撑）。
+      新打印包 <code>print_ready_20261219/</code>（3 盘 30 件）；先打 <code>test_fit_20261219/test_pack/test_pack_A1.3mf</code>（1 盘 5 件：半件 L/R + 模拟底板 + 定位环 + 试槽片）验证 M2 与稳定性。
+    </span></div>
+    <a class="go" href="upgrade.html">▶ 3D 升级装配动画（已同步）</a>
+  </div>
+
   <header class="hero">
     <h1>WaferHand · 半导体晶圆传输机械臂</h1>
     <div class="sub">期末 Hackathon 项目｜B2712 半导体班｜2026-12-19 → 12-20｜同步报名 TRAE 大学生创造力大赛「AI 硬件」赛道（12-25 截止）</div>
@@ -108,11 +118,11 @@
   <img src="assets/assembly_iso.png" alt="整机等轴测预览：底板 + 三座琴键式晶圆座 + 三片晶圆 + T 位步进驱动塔 + A 位插着叉爪" style="width:100%;max-width:760px;display:block;border-radius:14px;border:1px solid #22303f">
   <p class="meta">图 0：脚本直接渲染的整机等轴测预览（<code>assembly_iso.png</code>）：蓝=晶圆座（A/T/B）、青=叉爪（正插在 A 位 LOW 姿态）、橙=步进桥式垫高座（倒挂电机，轴穿顶板）、白=摩擦轮、红=臂座定位环、深灰=600×300 底板。</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
-    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate1_stations.png" alt="打印盘 1：晶圆座半件 L/R 共 6 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 1：晶圆座半件 L/R ×3 对（6 件，倒扣，需树状支撑）</figcaption></figure>
+    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate1_stations.png" alt="打印盘 1：晶圆座半件 L/R 共 6 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 1：晶圆座半件 L/R ×3 对（6 件，正放，需树状支撑）</figcaption></figure>
     <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate2_ring_wheel_arm_small.png" alt="打印盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 2：定位环 + 摩擦轮 + 旧臂小件 12 件（14 件，关支撑）</figcaption></figure>
     <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate3_fork_riser_arm_large.png" alt="打印盘 3：叉爪 + 垫高座 + 旧臂大件 8 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 3：叉爪 + 垫高座 + 旧臂大件 8 件（10 件，需树状支撑）</figcaption></figure>
   </div>
-  <p class="meta">图 0b：三盘 <b>A1 256×256</b> 打印俯视预览（<code>print_ready_20261218/plate*.png</code>，与 3MF/STL 同一坐标；深灰方块即热床）。30 件 = 旧机械臂整机 20 件（几何取自中期成功打印过的 <code>all20_A1mini.3mf</code>，为打印逐件做了 90° 刚体旋转择优，尺寸/孔位/体积逐顶点不变，保证与中期装好的底座/夹爪必定能装在一起）+ 期末新增 10 件。</p>
+  <p class="meta">图 0b（12-19 修正版）：三盘 <b>A1 256×256</b> 打印俯视预览（<code>print_ready_20261219/plate*.png</code>，与 3MF/STL 同一坐标；深灰方块即热床）。30 件 = 旧机械臂整机 20 件（几何取自中期成功打印过的 <code>all20_A1mini.3mf</code>，为打印逐件做了 90° 刚体旋转择优，尺寸/孔位/体积逐顶点不变，保证与中期装好的底座/夹爪必定能装在一起）+ 期末新增 10 件。</p>
 
   <h3>3.1 叉爪（wafer_fork.stl，126×88×10.5 mm，实体 14.3 cm³）</h3>
   <svg viewBox="0 0 540 330" width="100%" role="img" aria-label="晶圆叉爪顶视图" style="background:#0a0f15;border:1px solid #22303f;border-radius:14px;max-width:600px">
