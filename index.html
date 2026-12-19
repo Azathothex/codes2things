@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0910">
 <title>Azathothex · HtmlLog | 从代码到实物</title>
 <meta name="description" content="西南交通大学 2026 秋「从代码到实物」个人开发日志：ESP32 双舵机 + LCD 显示云台中期项目 → 半导体晶圆传输机械臂期末项目">
 <link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -21,16 +23,24 @@
       <a href="final.html">期末日志</a>
       <a href="#scene">制作现场</a>
       <a href="#about">关于我</a>
+      <a href="https://guokun-dev.eu.cc/" target="_blank" rel="noopener">主站 guokun-dev ↗</a>
     </div>
   </nav>
 
   <header class="hero">
     <h1>从代码到实物：<br>一台会“搬晶圆”的机械臂</h1>
     <div class="sub">西南交通大学 · 2026 秋 · 半导体 DIY 课程设计 · 个人 HTML Log</div>
+    <div class="statusbar">
+      <span class="pill violet"><i></i>v2 几何 · 12-19 深夜</span>
+      <span class="pill"><i></i>四盘 31 件 3MF 已出</span>
+      <span class="pill"><i></i>STEP 195 MB → 39 MB（无损）</span>
+      <span class="pill violet"><i></i>3D 升级动画同步 v2</span>
+    </div>
     <p class="lead">
       这是我本学期两段连续的制作记录：中期用 ESP32、四只舵机和全套 3D 打印结构件做一台四轴机械臂，
       期末把它升级成半导体设备原型——晶圆传输机械臂，加入超声波检测、LCD 状态显示、WiFi 网页控制与视觉检测。
       页面里保留了完整的设计迭代、失败尝试和踩坑记录。
+      当前最终版为 <b>12-19 深夜 v2 几何</b>：M2 打印件 1.8 自攻 / 底板 2.2 过孔、Ø50×3 打印晶圆 + 50 mm 叉爪、晶圆座吊篮托轨、驱动塔前移到距 T 座 37 mm（传动比 2:1）。
     </p>
   </header>
 
@@ -91,15 +101,17 @@
     <div class="m">
       <h4>④ 自己的东西自己造</h4>
       <p>结构件全部自定义 3D 打印与参数化脚本生成，尽量少用胶水胶带，靠螺丝与卡槽装配；固件从零写，不依赖第三方舵机库。</p>
-      <div class="q">对应记录：期末 3 盘 30 件打印包与脚本校核</div>
+      <div class="q">对应记录：期末四盘 31 件打印包、v2 参数化脚本与扫掠校核</div>
     </div>
   </div>
   <div class="evidence">
     <b>可核验的证据链</b>（不是口头描述，文件都在仓库里）：
     <div class="path">esp32-arm/firmware/arm_final/arm_final.ino　— 四轴 + 超声波 + LCD + 网页统一固件</div>
-    <div class="path">esp32-arm/mechanical/print_ready_20261219/　— 3 盘 30 件打印包（12-19 修正版：M2 槽 2.6 / 环 4 孔 / 新脚；3MF + STL + 俯视图 + manifest）</div>
-    <div class="path">esp32-arm/mechanical/test_fit_20261219/test_pack/　— 先打这个：1 盘 5 件快速验证包（M2 + 稳定性）</div>
-    <div class="path">esp32-arm/mechanical/print_ready_20261218_STEP/　— STEP 转换件（12-18 旧几何，待重导）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2/　— 4 盘 31 件打印包（v2 当前最终版：1.8 自攻 / 2.2 过孔 / Ø50 晶圆 / 50 mm 叉爪 / 吊篮托轨；3MF + STL + 俯视图 + manifest）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP/　— 4 盘 STEP + 31 单件（完整 195 MB）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP_slim/　— 精简 STEP：4 盘 39.0 MB（压缩包 8 MB，合并共面、无损，回读全部有效）</div>
+    <div class="path">esp32-arm/mechanical/test_fit_20261219/test_pack_v2/　— 先打这个：1 盘 8 件快速验证包（M2 1.8/2.2 手感 + Ø50 晶圆 + 叉爪）</div>
+    <div class="path">esp32-arm/mechanical/wipe_20261219/　— v1 旧几何（三盘 30 件 / 2.6 槽 / Ø100 晶圆）仅作历史留存，已作废</div>
     <div class="path">codes2things/　— 本站点（HTML Log）</div>
   </div>
 
@@ -143,7 +155,7 @@
   </p>
 
   <div class="cta">
-    <div><b>中期四轴臂 → 期末晶圆传输设备，怎么一步步拼？</b><span>12 步 3D 傻瓜装配动画：认件 → 定位环 → 晶圆座 → 晶圆 → 驱动塔 → 叉爪 → 超声波 → LCD → 共地上电 → 自动演示 → 验收</span></div>
+    <div><b>中期四轴臂 → 期末晶圆传输设备，怎么一步步拼？</b><span>12 步 3D 傻瓜装配动画（已是 v2 几何：Ø50 晶圆 / 吊篮托轨 / 驱动塔 37 mm）：认件 → 定位环 → 晶圆座 → 晶圆 → 驱动塔 → 叉爪 → 超声波 → LCD → 共地上电 → 自动演示 → 验收</span></div>
     <a class="go" href="upgrade.html">▶ 打开 3D 升级装配动画</a>
   </div>
 
@@ -182,7 +194,7 @@
 
   <footer>
     <div>© 2026 Azathothex · 从代码到实物 HtmlLog</div>
-    <div>Last update: 2026-12-19（四轴联调通过 · 夹爪防堵转）</div>
+    <div>Last update: 2026-12-19 深夜（v2 几何 · 四盘 31 件 3MF + 精简 STEP 39 MB）</div>
   </footer>
 
 </div>

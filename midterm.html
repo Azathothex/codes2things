@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0910">
 <title>中期项目开发日志 · ESP32 四轴舵机机械臂 | Azathothex</title>
 <link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -16,6 +18,7 @@
       <a href="assembly.html">3D 装配演示（中期）</a>
       <a href="upgrade.html">升级 3D 动画</a>
       <a href="final.html">期末项目</a>
+      <a href="https://guokun-dev.eu.cc/" target="_blank" rel="noopener">主站 guokun-dev ↗</a>
     </div>
   </nav>
 
@@ -48,7 +51,7 @@
     </tr>
     <tr class="key">
       <td><b>综合应用 3D 打印</b><span class="kp">关键</span></td>
-      <td>三盘 30 件打印包（Bambu A1 256×256 床），含 3MF / STL / 俯视图 / manifest；逐件做朝向择优与空层检查</td>
+      <td>四盘 31 件打印包（Bambu A1 256×256 床，v2 当前最终版），含 3MF / STL / 俯视图 / manifest 与精简 STEP；逐件做朝向择优与空层检查</td>
       <td><span class="ok">✓</span></td>
     </tr>
     <tr class="key">
@@ -212,22 +215,27 @@ ESP32-S2 Mini（固件 arm_final.ino，串口 115200）
 
   <h2>七、开发记录（Design Log）</h2>
 
-  <h3>7.1 3D 打印：自定义结构件与三盘打印包</h3>
+  <h3>7.1 3D 打印：自定义结构件与四盘打印包（v2）</h3>
   <p>
     结构件是我自己设计并打印的。装盘脚本对每件枚举 24 个 90° 刚体旋转，
     按「向下悬空面积最小 → 单层最大悬空最小 → 底面接触最大」自动选朝向，<b>只旋转、不镜像、不缩放</b>，
     保证尺寸孔位与装配关系完全不变。
   </p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
-    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate1_stations.png" alt="打印盘 1：晶圆座半件 6 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 1：6 件 / 最高 65 mm（需树状支撑）</figcaption></figure>
-    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate2_ring_wheel_arm_small.png" alt="打印盘 2：14 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 2：14 件 / 最高 16 mm（免支撑）</figcaption></figure>
-    <figure style="margin:0;flex:1 1 200px;max-width:250px"><img src="assets/plate3_fork_riser_arm_large.png" alt="打印盘 3：10 件" style="width:100%;border-radius:10px;border:1px solid #22303f;display:block"><figcaption class="meta" style="margin-top:4px">盘 3：10 件 / 最高 44 mm（需树状支撑）</figcaption></figure>
+  <div class="shots" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <figure><img src="assets/plate1_halvesA_small.png" alt="打印盘 1：晶圆座半件 L×2 + R×1 + 旧臂小件 7 件"><figcaption>盘 1（10 件）：半件 L×2 + R×1 + 旧臂小件 7；半件正放，需树状支撑。</figcaption></figure>
+    <figure><img src="assets/plate2_halvesB_small.png" alt="打印盘 2：晶圆座半件 L×1 + R×2 + 旧臂小件 7 件"><figcaption>盘 2（10 件）：半件 L×1 + R×2 + 旧臂小件 7；半件正放，需树状支撑。</figcaption></figure>
+    <figure><img src="assets/plate3_ring_riser_wheel_wafer.png" alt="打印盘 3：定位环 + 步进垫高座 + 摩擦轮 + Ø50 打印晶圆"><figcaption>盘 3（4 件）：定位环 + 垫高座 + 摩擦轮 + Ø50 晶圆；垫高座耳片需支撑。</figcaption></figure>
+    <figure><img src="assets/plate4_fork_arm_large.png" alt="打印盘 4：晶圆叉爪（外宽 50）+ 旧臂大件 6 件"><figcaption>盘 4（7 件）：叉爪（外宽 50）+ 旧臂大件 6；臂壳小悬空需支撑。</figcaption></figure>
   </div>
   <div class="evidence">
     <b>打印包可核验</b>：每盘输出 <code>.3mf</code>（每件独立命名）+ <code>.stl</code> + <code>.png</code> 俯视图 + <code>manifest.json</code>，
     逐盘断言「件在床内、底面贴床、包围盒不重叠、间距 ≥10 mm、名称唯一」，并做水密 / 单连通 / 逐层无空层检查。
-    <div class="path">esp32-arm/mechanical/print_ready_20261219/　— 3 盘 30 件（12-19 修正版）</div>
-    <div class="path">esp32-arm/mechanical/print_ready_20261218_STEP/　— STEP 转换件（12-18 旧几何）</div>
+    12-19 深夜按试打手感做成 <b>v2 几何</b>（打印件 M2 槽 1.8 自攻 / 底板 2.2 过孔 / Ø50×3 打印晶圆 + 50 mm 叉爪 / 吊篮托轨 / 驱动塔 37 mm），
+    共 4 盘 31 件；并额外导出 4 盘 STEP（完整 195 MB；合并共面后的精简版 39.0 MB，逐件体积偏差 0、整盘回读全部有效）。
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2/　— 4 盘 31 件（v2 当前最终版，3MF + STL + 俯视图 + manifest）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP/　— 4 盘 STEP + 31 单件（完整）</div>
+    <div class="path">esp32-arm/mechanical/print_ready_20261219_v2_STEP_slim/　— 精简 STEP（4 盘 39.0 MB，压缩包 8 MB，无损）</div>
+    <div class="path">esp32-arm/mechanical/test_fit_20261219/test_pack_v2/　— 先打的 1 盘 8 件试装包</div>
   </div>
 
   <div class="entry">
