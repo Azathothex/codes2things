@@ -43,6 +43,17 @@ html,body{height:100%;overflow:hidden;background:#0a1017;color:#e8eef7;font-fami
 .legend .row i{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
 #ltoggle{display:none;position:fixed;right:14px;top:14px;z-index:8;background:#1b2a40;border:1px solid #2b3d58;color:#cfe0f5;border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer}
 #demoTag{position:fixed;left:18px;top:92px;z-index:5;background:rgba(255,150,40,.14);border:1px solid #b4701e;color:#ffd08a;border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600;display:none;letter-spacing:.3px}
+.need{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.need .nt{font-size:11.5px;color:#7f92ab;letter-spacing:.3px;margin-right:2px}
+.need span{display:inline-block;background:#16263c;border:1px solid #2b405e;border-radius:999px;padding:2px 9px;font-size:11.5px;color:#bcd2ef;line-height:1.7}
+.need span.tool{background:#2a2212;border-color:#5c471c;color:#ffd68a}
+.head .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#restart{background:#16263c;border:1px solid #2b405e;color:#9fb6d4;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#restart:hover{color:#fff;border-color:#4c8dff}
+.ctrl button.mini{flex:0 0 auto;padding:11px 12px}
+#coach{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;background:rgba(10,18,30,.94);border:1px solid #3a5a8c;border-radius:14px;padding:11px 18px;font-size:13.5px;color:#dbe8fa;box-shadow:0 10px 40px rgba(0,0,0,.55);transition:opacity .5s;text-align:center;line-height:1.7;cursor:pointer}
+#coach b{color:#8fc1ff}
+#coach.hide{opacity:0;pointer-events:none}
 @media (max-width:860px){
   #gl{right:0;bottom:47vh}
   .top{right:0;padding:10px 14px 12px}
@@ -62,6 +73,7 @@ html,body{height:100%;overflow:hidden;background:#0a1017;color:#e8eef7;font-fami
   .legend.open{display:block}
   .lbl{font-size:11px;padding:2px 7px}
   #demoTag{top:60px;left:12px;font-size:12px}
+  #coach{bottom:calc(47vh + 10px);font-size:12px;padding:8px 12px;width:calc(100% - 22px);line-height:1.6}
 }
 </style>
 </head>
@@ -72,25 +84,30 @@ html,body{height:100%;overflow:hidden;background:#0a1017;color:#e8eef7;font-fami
 <header class="top">
   <span class="badge">期末升级 · 3D 傻瓜装配动画 · v2 几何</span>
   <h1>四轴机械臂 → 晶圆传输设备 · 12 步跟着装</h1>
-  <div class="hint">拖动 = 转视角 · 滚轮 = 缩放 · ← → 翻步 · 空格 暂停 / 继续</div>
+  <div class="hint">什么都不用点，自动一步步播 · 拖动 = 转视角 · 滚轮 = 缩放 · ← → 翻步 · 空格 暂停 · R 重播本步</div>
 </header>
 <a class="back" href="final.html">← 回期末日志</a>
 <div id="demoTag"></div>
 
 <aside class="side">
   <div class="head">
-    <div class="num"><span id="num">01</span><small> / 12</small></div>
+    <div class="row">
+      <div class="num"><span id="num">01</span><small> / 12</small></div>
+      <button id="restart" title="从第 1 步重新播放">⏮ 从头播</button>
+    </div>
     <h2 id="title">加载中…</h2>
   </div>
   <div class="body">
     <p class="say" id="say"></p>
     <div class="warn"><b>关键：</b><span id="warn"></span></div>
+    <div class="need" id="need"></div>
     <div class="dots" id="dots"></div>
   </div>
   <div class="ctrl">
     <button id="prev">◀ 上一步</button>
     <button id="play" class="main">⏸ 暂停</button>
     <button id="next">下一步 ▶</button>
+    <button id="replay" class="mini" title="重播本步（R）">↻ 本步</button>
   </div>
 </aside>
 
@@ -109,6 +126,7 @@ html,body{height:100%;overflow:hidden;background:#0a1017;color:#e8eef7;font-fami
   </div>
 </div>
 
+<div id="coach"><b>▶ 自动播放中，看着就行</b> · 拖动 = 转视角 · 滚轮 = 缩放 · 空格 = 暂停 · 点此关闭</div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -681,6 +699,22 @@ const STEPS = [
   cam:{tx:0,ty:42,tz:110,r:590,th:1.28,ph:1.12} },
 ];
 
+// 每一步“本步要用的件 / 工具”（给不想读长文的人照着抓件）
+const NEEDS = [
+  ['底板 ×1','定位环 ×1','晶圆座半件 ×6','Ø50 晶圆 ×2','叉爪 ×1','驱动塔 3 件','HC-SR04 ×1','Grove LCD ×1'],
+  ['工具：不用工具，先认位','600×300×3 底板 ×1','刻字面朝上'],
+  ['定位环 ×1','M2×16 ×4','工具：十字螺丝刀'],
+  ['半件 L ×3','半件 R ×3','M2 螺丝+螺母 ×6','工具：螺丝刀 / 热熔胶(可选)'],
+  ['Ø50×3 打印晶圆 ×2','平边朝后'],
+  ['垫高座 ×1','42 步进 ×1','摩擦轮 ×1','M2 ×4','工具：Ø5.0 钻头 + 硅胶管'],
+  ['叉爪 ×1','1 mm 硅胶垫 ×2','工具：串口 / 网页 开夹爪 g110'],
+  ['HC-SR04 ×1','工具：4 根母对母杜邦线'],
+  ['Grove 16×2 LCD ×1','工具：Grove 4P 线 ×1'],
+  ['工具：万用表(蜂鸣档)','工具：USB 线','锂电 + 船型开关'],
+  ['不用动手：看自动演示','工具：手机（拍视频）'],
+  ['工具：万用表（量 5V）','验收 5 条逐项打勾'],
+];
+
 // ============================================================
 // 3D 标签（HTML 叠加）
 // ============================================================
@@ -756,14 +790,14 @@ let dragging=false, lastX=0, lastY=0, idle=0;
 
 const cvs = renderer.domElement;
 cvs.style.touchAction = 'none';
-cvs.addEventListener('pointerdown', e=>{ dragging=true; lastX=e.clientX; lastY=e.clientY; idle=0; cvs.setPointerCapture(e.pointerId); });
+cvs.addEventListener('pointerdown', e=>{ dragging=true; lastX=e.clientX; lastY=e.clientY; idle=0; holdT=1.8; hideCoach(); cvs.setPointerCapture(e.pointerId); });
 cvs.addEventListener('pointermove', e=>{
   if (!dragging) return;
   const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
   const dth = -dx*0.006, dph = clamp(camT.ph - dy*0.006, 0.30, 1.50) - camT.ph;
   camT.th += dth; cam.th += dth;
   camT.ph += dph; cam.ph += dph;
-  idle = 0;
+  idle = 0; holdT = 1.8; hideCoach();
 });
 cvs.addEventListener('pointerup', ()=>{ dragging=false; });
 cvs.addEventListener('pointercancel', ()=>{ dragging=false; });
@@ -771,6 +805,7 @@ cvs.addEventListener('wheel', e=>{
   e.preventDefault();
   const nr = clamp(camT.r * (1 + e.deltaY*0.0012), 110, 1400);
   cam.r *= nr/camT.r; camT.r = nr;
+  idle = 0; holdT = 1.8; hideCoach();
 }, {passive:false});
 
 // ============================================================
@@ -785,7 +820,14 @@ STEPS.forEach((s,i)=>{
 });
 const elNum=document.getElementById('num'), elTitle=document.getElementById('title'),
       elSay=document.getElementById('say'), elWarn=document.getElementById('warn'),
-      elDemoTag=document.getElementById('demoTag');
+      elNeed=document.getElementById('need'), elDemoTag=document.getElementById('demoTag');
+let holdT = 0;   // 用户正在转视角/缩放/翻步时，先暂停自动推进一会儿，方便看清
+const coach = document.getElementById('coach');
+function hideCoach(){ if (coach && !coach.classList.contains('hide')) coach.classList.add('hide'); }
+if (coach){
+  coach.addEventListener('click', hideCoach);
+  setTimeout(hideCoach, 7000);
+}
 
 function go(i, keepT){
   step = ((i % STEPS.length) + STEPS.length) % STEPS.length;
@@ -797,22 +839,29 @@ function go(i, keepT){
   elTitle.textContent = s.title;
   elSay.innerHTML = s.say;
   elWarn.innerHTML = s.warn;
+  const nlist = NEEDS[step] || [];
+  elNeed.innerHTML = '<div class="nt">本步要拿：</div>' + nlist.map(t =>
+    '<span class="' + (t.indexOf('工具：') === 0 ? 'tool' : '') + '">' + t + '</span>').join('');
   document.querySelectorAll('.dot').forEach((d,k)=>{
     d.classList.toggle('on', k===step);
     d.classList.toggle('done', k<step);
   });
   if (step!==10) elDemoTag.style.display='none';
 }
-document.getElementById('prev').addEventListener('click', ()=>go(step-1));
-document.getElementById('next').addEventListener('click', ()=>go(step+1));
+document.getElementById('prev').addEventListener('click', ()=>{ holdT = 1.6; go(step-1); });
+document.getElementById('next').addEventListener('click', ()=>{ holdT = 1.6; go(step+1); });
+document.getElementById('replay').addEventListener('click', ()=>{ holdT = 1.6; go(step, 0); });
+document.getElementById('restart').addEventListener('click', ()=>{ holdT = 1.6; go(0, 0); playing = true; playBtn.textContent = '⏸ 暂停'; });
 const playBtn = document.getElementById('play');
 playBtn.addEventListener('click', ()=>{
   playing=!playing; playBtn.textContent = playing ? '⏸ 暂停' : '▶ 播放';
 });
 window.addEventListener('keydown', e=>{
-  if (e.key==='ArrowLeft') go(step-1);
-  if (e.key==='ArrowRight') go(step+1);
+  if (e.key==='ArrowLeft'){ holdT = 1.6; go(step-1); }
+  if (e.key==='ArrowRight'){ holdT = 1.6; go(step+1); }
   if (e.key===' '){ e.preventDefault(); playBtn.click(); }
+  if (e.key==='r' || e.key==='R'){ holdT = 1.6; go(step, 0); }
+  if (e.key==='Home'){ holdT = 1.6; go(0, 0); }
 });
 document.getElementById('ltoggle').addEventListener('click', ()=>{
   document.getElementById('legend').classList.toggle('open');
@@ -973,7 +1022,8 @@ function animate(){
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, clock.getDelta());
 
-  if (playing){
+  holdT = Math.max(0, holdT - dt);
+  if (playing && holdT <= 0 && !dragging){
     stepT += dt;
     if (stepT > STEPS[step].dur) go(step+1);
   }
@@ -1005,10 +1055,12 @@ window.addEventListener('resize', ()=>{
 const hp = {};
 location.hash.replace('#','').split('&').forEach(kv=>{ const a=kv.split('='); if(a[0]) hp[a[0]]=a[1]; });
 go(hp.step ? +hp.step : 0);
+if (hp.hidegl==='1') hideCoach();
 if (hp.t==='1'){ playing=false; playBtn.textContent='▶ 播放'; stepT=99; }
 if (hp.tt!==undefined){ playing=false; playBtn.textContent='▶ 播放'; stepT=+hp.tt; }
 if (hp.shot==='1'){
   // 截图/调试模式：直接跳到目标状态渲染一帧，不启动动画循环
+  hideCoach();
   Object.assign(cam, camT);
   updateScene();
   applyCam();
