@@ -62,7 +62,20 @@ h1 span{background:linear-gradient(90deg,#a887e6,#7c46c4 55%,#3ddc84);-webkit-ba
 .sec h2{font-family:var(--mono);font-size:clamp(22px,3vw,32px);margin:6px 0 8px}
 .sec-head p{color:var(--muted);max-width:860px;margin:0}
 /* 3D 实验室 */
-.model-shell{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(290px,.58fr);gap:16px}
+.model-shell{display:grid;grid-template-columns:minmax(230px,.42fr) minmax(0,1.25fr) minmax(280px,.52fr);gap:14px}
+.prog-panel{background:#0c0a16;border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;font-family:var(--mono)}
+.prog-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--acc);letter-spacing:.5px}
+.prog-head .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.prog-head .prog-run{margin-left:auto;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--green);color:var(--green)}
+.prog-head .prog-run.stop{border-color:#ff6b6b;color:#ff8b8b}
+.prog-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.prog-lines li{display:flex;gap:8px;align-items:baseline;font-size:11.5px;line-height:1.5;padding:4px 6px;border-left:3px solid transparent;border-radius:4px;color:#9d96b8;transition:background .2s,color .2s}
+.prog-lines li i{font-style:normal;color:#5f5880;min-width:16px}
+.prog-lines li.on{background:rgba(124,70,196,.28);border-left-color:var(--green);color:#fff}
+.prog-lines li.on i{color:var(--acc)}
+.prog-vars{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.prog-vars b{color:#bfe8ff;font-weight:600}
+.prog-note{font-size:10.5px;color:#6f6888;margin:0;line-height:1.5}
 .stage-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 100% at 50% 0%,#17122b 0%,#0b0914 70%);min-height:520px}
 #db3d{display:block;width:100%;height:100%;min-height:520px;cursor:grab}
 #db3d:active{cursor:grabbing}
@@ -77,7 +90,7 @@ h1 span{background:linear-gradient(90deg,#a887e6,#7c46c4 55%,#3ddc84);-webkit-ba
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .metric{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
 .metric span{display:block;font-size:11px;color:var(--muted)}
-.metric b{font-family:var(--mono);font-size:14px;color:#fff}
+.metric b{font-family:var(--mono);font-size:12px;color:#fff;white-space:nowrap}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mstep{font:inherit;font-size:13px;color:#cfc8e6;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 6px;cursor:pointer;text-align:left}
 .mstep.on{border-color:var(--acc);background:rgba(124,70,196,.3);color:#fff}
@@ -137,6 +150,10 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
 /* 滚动淡入 */
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
+@media (max-width:1180px){
+  .model-shell{grid-template-columns:minmax(0,1.3fr) minmax(280px,.6fr)}
+  .prog-panel{grid-column:1 / -1;order:-1}
+}
 @media (max-width:980px){
   .model-shell{grid-template-columns:1fr}
   .servo-grid{grid-template-columns:repeat(2,1fr)}
@@ -205,6 +222,22 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
         <p>左边是 3D 示意模型：底架、立柱、Z 轴吸嘴、XY 推台、热台、载具、供片区和电控板。右边是流程面板：点步骤按钮可直接跳步，点「自动演示」会完整走一遍六步固晶流程。</p>
       </div>
       <div class="model-shell">
+        <aside class="prog-panel" aria-label="固晶流程伪指令（示意）">
+          <div class="prog-head"><span class="dot"></span>DB-01 固晶流程<span class="prog-run" id="progRun">RUN</span></div>
+          <ol class="prog-lines" id="progLines">
+            <li data-step="ref"><i>01</i><code>REF_UPPER  Z=UP  VAC=0  HEAT=0</code></li>
+            <li data-step="pick"><i>02</i><code>PICK       Z→LOW  PUMP=1  VAC≥18  HOLD</code></li>
+            <li data-step="align"><i>03</i><code>ALIGN      STAGE_X→0  VAC 监测</code></li>
+            <li data-step="bond"><i>04</i><code>BOND       Z→BOND  PUMP=0  VALVE=1s</code></li>
+            <li data-step="cure"><i>05</i><code>CURE       HEAT=1  TEMP→120°C</code></li>
+            <li data-step="pbi"><i>06</i><code>PBI        PBI=1  → PASS</code></li>
+          </ol>
+          <div class="prog-vars">
+            <span>Z=<b id="pvZ">25.0</b></span><span>X=<b id="pvX">-8.0</b></span>
+            <span>T=<b id="pvT">25</b>°C</span><span>VAC=<b id="pvV">0</b></span><span>PBI=<b id="pvP">0</b></span>
+          </div>
+          <p class="prog-note">流程伪指令（示意用，不是真实 PLC 梯形图程序）；高亮行 = 当前执行步，下方为实时变量监视。</p>
+        </aside>
         <div class="stage-wrap">
           <canvas id="db3d" tabindex="0" aria-label="六步固晶工作站 3D 示意模型，可拖拽旋转、滚轮缩放、方向键旋转"></canvas>
           <span class="badge3d">3D · 原理演示（非实机）</span>
@@ -658,6 +691,8 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
     var elState = document.getElementById('mState');
     var elDesc = document.getElementById('mDesc');
     var elZ = document.getElementById('mZ'), elT = document.getElementById('mTemp'), elV = document.getElementById('mVac'), elP = document.getElementById('mPbi');
+    var progLines = document.getElementById('progLines'), progRun = document.getElementById('progRun');
+    var pvZ = document.getElementById('pvZ'), pvX = document.getElementById('pvX'), pvT = document.getElementById('pvT'), pvV = document.getElementById('pvV'), pvP = document.getElementById('pvP');
     var stepBtns = Array.prototype.slice.call(document.querySelectorAll('.mstep'));
     var btnPlay = document.getElementById('mPlay'), btnReset = document.getElementById('mReset');
 
@@ -669,6 +704,9 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
     function beginPhase(k, label, desc){
       state.phase = k;
       stepBtns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-step') === k); });
+      if(progLines) Array.prototype.forEach.call(progLines.children, function(li){
+        li.classList.toggle('on', li.getAttribute('data-step') === k);
+      });
       var st = STEPS.filter(function(s){ return s.k === k; })[0] || {};
       if(elState) elState.textContent = label || st.en || k;
       if(elDesc) elDesc.textContent = (desc || st.d || '') + (DESC_EXTRA[k] ? ' ' + DESC_EXTRA[k] : '');
@@ -683,6 +721,10 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
       if(btnPlay){
         btnPlay.textContent = playing ? '■ 停止演示' : '▶ 自动演示';
         btnPlay.classList.toggle('primary', !playing);
+      }
+      if(progRun){
+        progRun.textContent = playing ? 'RUN' : 'HOLD';
+        progRun.classList.toggle('stop', !playing);
       }
     }
     function wait(ms, tk){
@@ -816,6 +858,11 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
       if(elT) elT.textContent = Math.round(state.temp) + ' °C';
       if(elV) elV.textContent = Math.round(state.vac) + ' kPa';
       if(elP) elP.textContent = state.pbi > .55 ? 'PASS' : (state.heat > .5 ? 'WAIT' : '—');
+      if(pvZ) pvZ.textContent = state.z.toFixed(1);
+      if(pvX) pvX.textContent = state.stageX.toFixed(1);
+      if(pvT) pvT.textContent = Math.round(state.temp);
+      if(pvV) pvV.textContent = Math.round(state.vac);
+      if(pvP) pvP.textContent = state.pbi > .55 ? '1' : '0';
 
       renderer.render(scene, camera);
     }
@@ -885,6 +932,7 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
     // 加载完成
     if(loading){ loading.style.display = 'none'; }
     beginPhase('ref');
+    syncPlayBtn();
     requestAnimationFrame(frame);
     // 尊重 prefers-reduced-motion：不自动播放
     if(!reduce){ /* 留给用户点「自动演示」 */ }
